@@ -344,3 +344,109 @@ def test_no_answer_can_be_shown_inside_another_website(tmp_path):
             answer = browser.get(path)
             assert answer.status_code == status
             assert answer.headers["Content-Security-Policy"] == "frame-ancestors 'none'"
+
+
+def test_the_message_says_what_is_wrong_with_a_field(tmp_path):
+    """docs/10, "Errors". The texts of FastAPI are written for programmers, ours for users."""
+    visitor = hotel_with_a_manager(tmp_path).visitor()
+    for wrong, message in (
+        ({}, "Fill in this field"),
+        ({"password": ""}, "Fill in this field"),
+        ({"password": "x" * 129}, "This text is too long"),
+        ({"password": 5}, "This value is wrong"),
+    ):
+        answer = visitor.post("/api/session", json={"email": ANNA} | wrong)
+        assert answer.json()["fields"] == [{"name": "password", "message": message}]
+
+
+@pytest.mark.parametrize(
+    "content",
+    [b'{"email": "\\ud800", "password": "\\ud800"}', b'{"email": "\xff"}', b"[" * 50_000],
+    ids=["half of a character", "wrong bytes", "50,000 brackets"],
+)
+def test_a_body_that_cannot_be_read_is_refused(tmp_path, content):
+    """It is a mistake of the sender. It must not look like a failure of the server."""
+    visitor = hotel_with_a_manager(tmp_path).visitor()
+    header = {"Content-Type": "application/json"}
+    answer = visitor.post("/api/session", content=content, headers=header)
+    assert (answer.status_code, answer.json()["code"]) == (422, "invalid_input")
+
+
+@pytest.mark.parametrize("in_pieces", [False, True], ids=["known length", "in pieces"])
+def test_the_largest_request_is_accepted(tmp_path, in_pieces):
+    """docs/11, "Limits": up to 100,000 bytes, and one more is too many."""
+    visitor = hotel_with_a_manager(tmp_path).visitor()
+    body = json.dumps({"email": ANNA, "password": PASSWORD}).encode()
+    header = {"Content-Type": "application/json"}
+    for size, status in ((100_000, 200), (100_001, 422)):
+        content = body.ljust(size)  # spaces at the end change nothing
+        pieces = (content[start : start + 1000] for start in range(0, size, 1000))
+        answer = visitor.post(
+            "/api/session", content=pieces if in_pieces else content, headers=header
+        )
+        assert answer.status_code == status
+
+
+def test_a_large_request_to_sign_out_is_refused_too(tmp_path):
+    """This operation needs no body, so nobody would notice its size."""
+    browser = hotel_with_a_manager(tmp_path).signed_in(ANNA)
+    answer = browser.request("DELETE", "/api/session", headers={"Content-Length": "100001"})
+    assert_refused(answer, "invalid_input")
+    assert browser.get("/api/session").status_code == 200
+
+
+def test_the_log_names_the_role(tmp_path, capfd):
+    """NFR-6. Before the sign-in, the role is "none"."""
+    site = hotel_with_a_manager(tmp_path)
+    site.add_user("olga@example.test", None)
+    capfd.readouterr()
+    sign_in(site.visitor(), ANNA, "wrong password")
+    for email in (ANNA, "olga@example.test"):
+        site.signed_in(email).get("/api/session")
+    lines = [json.loads(line) for line in "".join(capfd.readouterr()).splitlines()]
+    assert [(line["operation"], line["role"]) for line in lines] == [
+        ("sign_in", "none"),
+        ("sign_in", "manager"),
+        ("get_session", "manager"),
+        ("sign_in", "administrator"),
+        ("get_session", "administrator"),
+    ]
+
+
+def test_many_people_at_once_get_an_answer(tmp_path):
+    """SQLite makes one change at a time. Nobody may be refused for this reason, and the people who
+    wait must not use up the threads of the server, because then it would stop for everybody.
+    """
+    site = hotel_with_a_manager(tmp_path)
+    visitor = site.visitor()
+    keys = [cookie_of(sign_in(visitor, ANNA)) for _ in range(150)]
+    cookies = [{"Cookie": f"{key.key}={key.value}"} for key in keys]
+    port = free_port()
+    settings = {"DATABASE_PATH": str(site.file), "PUBLIC_ADDRESS": ADDRESS}
+    with (
+        running_server(tmp_path, port, tmp_path / "server.log", **settings),
+        Client(
+            base_url=f"http://127.0.0.1:{port}",
+            headers={"Origin": ADDRESS},
+            limits=Limits(max_connections=None),
+            timeout=20,
+        ) as browser,
+        ThreadPoolExecutor(150) as people,
+    ):
+        for ask, status in ((browser.get, 200), (browser.delete, 204)):
+            waiting = [people.submit(ask, "/api/session", headers=cookie) for cookie in cookies]
+            assert {answer.result().status_code for answer in waiting} == {status}
+
+
+def test_another_program_may_change_the_database_meanwhile(tmp_path):
+    """The developer can run the setup command while the website is used. The website waits for it
+    instead of refusing the change.
+    """
+    site = hotel_with_a_manager(tmp_path)
+    browser = site.signed_in(ANNA)
+    with ThreadPoolExecutor(1) as people:
+        with site.engine.begin() as other_program:
+            other_program.execute(text("UPDATE hotels SET name = 'Another name'"))
+            answer = people.submit(browser.delete, "/api/session")
+            time.sleep(0.3)
+        assert answer.result().status_code == 204

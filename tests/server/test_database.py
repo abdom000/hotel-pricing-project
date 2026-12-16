@@ -422,3 +422,14 @@ def test_a_failed_update_changes_nothing(tmp_path):
     with engine.connect() as connection:
         found = connection.execute(text("SELECT name FROM sqlite_master")).scalars().all()
     assert found == ["sessions"]
+
+
+def test_the_text_of_an_error_contains_no_values(tmp_path):
+    """docs/10, "Rules". The commands show this text when something fails that nobody expected, and
+    the host keeps everything that they write.
+    """
+    with pytest.raises(IntegrityError) as error, new_database(tmp_path).begin() as connection:
+        same = text("INSERT INTO hotels (name) VALUES (:name), (:name)")
+        connection.execute(same, {"name": "Grand Hotel"})
+    assert "hotels.name" in str(error.value)
+    assert "Grand Hotel" not in str(error.value)

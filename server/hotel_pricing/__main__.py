@@ -36,7 +36,14 @@ def main(arguments: list[str]) -> int:
         if chosen.command == "serve":
             # The server writes its own log (log.py). The one of uvicorn would contain addresses.
             app = create_app(settings)
-            uvicorn.run(app, host=chosen.host, port=chosen.port, access_log=False)
+            uvicorn.run(
+                app,
+                host=chosen.host,
+                port=chosen.port,
+                access_log=False,
+                # No other website can show our answers inside its own pages (ADR-013).
+                headers=[("Content-Security-Policy", "frame-ancestors 'none'")],
+            )
         else:
             print(change_database(open_database(settings.database_path), chosen))
     except (WrongSettingsError, NotReadyError, WrongFilesError) as problem:

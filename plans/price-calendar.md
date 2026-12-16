@@ -70,12 +70,12 @@ All ten tables are created now, although this slice uses seven. After the first 
 
 ## Phase 5. A user can sign in and out
 
-- [ ] OP-1 starts a session and sets the cookie of ADR-011, OP-2 ends it, OP-17 gives the role
-- [ ] No other website can replace the cookie, and browsers show none of our answers inside another website (ADR-013)
-- [ ] The server refuses a session 12 hours after its sign-in. Every sign-in removes the sessions that have ended
-- [ ] A missing or wrong value is refused with the name of its field. No refusal repeats what was typed
-- [ ] A request of more than 100,000 bytes is refused before it is read
-- [ ] Only one password is checked at a time. While 100 sign-ins wait, the health check still answers in under half a second
+- [x] OP-1 starts a session and sets the cookie of ADR-011, OP-2 ends it, OP-17 gives the role
+- [x] No other website can replace the cookie, and browsers show none of our answers inside another website (ADR-013)
+- [x] The server refuses a session 12 hours after its sign-in. Every sign-in removes the sessions that have ended
+- [x] A missing or wrong value is refused with the name of its field. No refusal repeats what was typed
+- [x] A request of more than 100,000 bytes is refused before it is read
+- [x] Only one password is checked at a time. While 100 sign-ins wait, the health check still answers in under half a second
 
 **Proof:** in the terminal, sign in with a wrong password (`wrong_credentials`), without an email (`invalid_input`, and the answer does not contain the password), and then correctly, with a capital letter in the email. The cookie is called `__Host-session` and has `HttpOnly`, `Secure` and `SameSite=Lax`, and its value is not in the database. Ask for the role, sign out, and ask again with the same cookie: `not_signed_in`. The log has one line for each request, and the password is in none of them.
 

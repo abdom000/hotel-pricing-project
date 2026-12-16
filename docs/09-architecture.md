@@ -57,4 +57,4 @@ On the server, inside every operation in docs/11, before anything is read or cha
 
 **Lost data.** SQLite keeps all data in one file. Some free hosting plans delete files on every deployment. On such a host the whole database would disappear and NFR-7 would fail. ADR-007 rules out these hosts. Amvera keeps files, but only those in `/data` (ADR-012).
 
-**A blocked server.** Reading an announcement can take up to 20 seconds. FastAPI serves other users during that time only if the call to YandexGPT is written so that it does not block the server. One wrong line stops everyone, so NFR-4 needs a test with a slow answer.
+**A blocked server.** Reading an announcement can take up to 20 seconds. FastAPI serves other users during that time only if the call to YandexGPT is written so that it does not block the server. One wrong line stops everyone, so NFR-4 needs a test with a slow answer. The operations also take turns with the database, because SQLite makes one change at a time. So no operation may keep the database while it waits for YandexGPT or checks a password.

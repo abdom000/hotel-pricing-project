@@ -35,7 +35,11 @@ def open_database(file: Path) -> Engine:
     def begin(connection: Connection) -> None:
         # Python itself would wait until the first change of a row. Creating a table would not count
         # as one, so an update that fails would leave half of the tables behind.
-        connection.exec_driver_sql("BEGIN")
+        #
+        # IMMEDIATE means that only one program at a time works with the file, and another one waits
+        # up to five seconds for its turn. Without it, SQLite refuses a change at once when another
+        # program, such as the setup command, has begun to change something in the meantime.
+        connection.exec_driver_sql("BEGIN IMMEDIATE")
 
     return engine
 
