@@ -49,3 +49,11 @@ Commit `e990552`, 2026-12-16
 - **Asked for:** "okay lets contunue the tasks" and the answer of phase 5. I was told at the start that phases 5 to 7 would be built.
 - **Produced:** the list of room types and the calendar of one room type. `make check PHASE=6` passed with 464 tests. With the large sample data a calendar takes 6 milliseconds, and 100 at the same moment take less than a second.
 - **Changed, rejected or rolled back:** nothing was rolled back, and no existing test was changed. The checks of the role and of the hotel were planned for phase 7. They were written here together with the two operations, because otherwise this commit would show every calendar to every user. The order "Ё counts as Е" needed our own rule, because SQLite sorts only Latin letters. All 19 planted mistakes were noticed. A new test compares the fields of the answers with docs/11.
+
+## Phase 7. Nobody gets data that is not theirs
+
+Commit `d1a51c9`, 2026-12-16
+
+- **Asked for:** the same messages as for phase 6.
+- **Produced:** the proof that every operation checks the session, the role and the hotel. The checks themselves were already written in phases 5 and 6, so this phase added mostly tests. `make check PHASE=7` passed with 484 tests.
+- **Changed, rejected or rolled back:** nothing was rolled back, and no existing test was changed. The proof found a hole in phase 5: in Chrome and Firefox, a website next to ours could still put its own cookie in the place of ours. It only had to begin the name with an invisible space, which a library function of the server removes. The first experiment had missed this, because it sent the space in a wrong form. Now the server compares the whole name itself, and a new test checks it. All 32 planted mistakes were noticed.
