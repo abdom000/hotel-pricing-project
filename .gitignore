@@ -1,0 +1,23 @@
+# Secrets (NFR-3)
+.env
+
+# Databases (ADR-007)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Installed tools
+.venv/
+node_modules/
+.browsers/
+
+# Generated files
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+dist/
+playwright-report/
+test-results/
+.DS_Store
