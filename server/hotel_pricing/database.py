@@ -5,7 +5,21 @@ from typing import Any
 
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import URL, Connection, Engine, create_engine, event
+from sqlalchemy import URL, Connection, Engine, create_engine, event, inspect
+from sqlalchemy.orm import DeclarativeBase
+
+
+class Table(DeclarativeBase):
+    """The parent of one class for every table that the server uses. Each class is in the module
+    that owns the table (docs/09, "Modules").
+
+    The classes name only the columns. The rules are in migrations/versions/, because the database
+    itself checks them.
+    """
+
+
+class NotReadyError(Exception):
+    """Another command has to run first. The text names it."""
 
 
 def open_database(file: Path) -> Engine:
@@ -33,3 +47,8 @@ def update_tables(engine: Engine) -> None:
     with engine.begin() as connection:
         migrations.attributes["connection"] = connection
         command.upgrade(migrations, "head")
+
+
+def check_tables(engine: Engine) -> None:
+    if not inspect(engine).has_table("hotels"):
+        raise NotReadyError("The database has no tables yet. Run the command migrate first.")

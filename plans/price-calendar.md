@@ -36,13 +36,13 @@ All ten tables are created now, although this slice uses seven. After the first 
 
 ## Phase 2. One command fills the database
 
-- [ ] The setup command reads the four files in `data/` (docs/11, "Setup files"). They contain two invented hotels and three accounts
-- [ ] Every run replaces all holidays and seasons, adds new hotels and accounts, and updates passwords. It never removes a hotel or an account and never moves an account to another hotel (docs/06, "Deleting")
-- [ ] Passwords come from environment variables and are stored only as hashes. One that is missing, too short or too long is refused. `.env.example` lists the variables
-- [ ] A file with a mistake is refused as a whole, and the message names the file and the line
-- [ ] The command counts the rows in the database, not in the files. It prints the numbers and the last covered day, and it warns when the calendar already shows a year without any holiday or season
-- [ ] The sample command adds three room types to the first hotel, none to the second, and about 20 invented events, including a draft and a rejected one. The large version has 10 room types, 300 confirmed events, a price of 1,000,000, and the longest text that each field allows. Both do nothing when the database already has room types or events
-- [ ] `make check` loads the real files of `data/` into an empty database
+- [x] The setup command reads the four files in `data/` (docs/11, "Setup files"). They contain two invented hotels and three accounts
+- [x] Every run replaces all holidays and seasons, adds new hotels and accounts, and updates passwords. It never removes a hotel or an account and never moves an account to another hotel (docs/06, "Deleting")
+- [x] Passwords come from environment variables and are stored only as hashes. One that is missing, too short or too long is refused. `.env.example` lists the variables
+- [x] A file with a mistake is refused as a whole, and the message names the file and the line
+- [x] The command counts the rows in the database, not in the files. It prints the numbers and the last covered day, and it warns when the calendar already shows a year without any holiday or season
+- [x] The sample command adds three room types to the first hotel, none to the second, and about 20 invented events, including a draft and a rejected one. The large version has 10 room types, 300 confirmed events, a price of 1,000,000, and the longest text that each field allows. Both do nothing when the database already has room types or events
+- [x] `make check` loads the real files of `data/` into an empty database
 
 **Proof:** run the setup command twice: it prints the same numbers both times. Rename a holiday in the file and run it again: the numbers stay the same, and the old name is gone. Make two seasons overlap: the command names the line, and nothing changes. Look at one `password_hash`: it starts with `$argon2id$`. Run the sample command twice: the second time it adds nothing.
 

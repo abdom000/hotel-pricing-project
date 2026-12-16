@@ -349,3 +349,99 @@ def test_a_missing_file_is_named(setup):
     assert code != 0
     assert "seasons.csv" in message
     assert numbers(setup.engine)["seasons"] == 2
+
+
+def test_a_password_in_the_wrong_place_is_not_repeated(setup):
+    """docs/10, "Rules": the files contain only the names of the variables. Somebody may still
+    write the password itself there, and the message also goes into the log of the host.
+    """
+    password = secrets.token_urlsafe(16)
+    code, output, message = setup(accounts={2: f"anna@example.test,manager,Hotel A,{password}"})
+    assert code != 0
+    assert "line 2" in message
+    assert password not in message + output
+
+
+@pytest.mark.parametrize(
+    "content",
+    [b"", "date,name,impact\n2027-06-12,День России,small\n".encode("cp1251")],
+    ids=["empty file", "other encoding"],
+)
+def test_a_file_that_cannot_be_read_is_named(setup, content):
+    """Some versions of Excel save Russian letters in another encoding."""
+    setup()
+    (setup.files / "holidays.csv").write_bytes(content)
+    code, _, message = setup.run()
+    assert code != 0
+    assert "holidays.csv" in message
+    assert "Traceback" not in message
+    assert numbers(setup.engine)["holidays"] == 2
+
+
+def test_all_mistakes_are_named_at_once(setup):
+    code, _, message = setup(hotels={3: "Hotel A"}, holidays={2: "x,y,z", 3: "2027-06-12,,small"})
+    assert code != 0
+    for place in ("hotels.csv, line 3", "holidays.csv, line 2", "holidays.csv, line 3"):
+        assert place in message
+
+
+def test_unusual_but_correct_files_are_accepted(setup, monkeypatch):
+    """The limits themselves are allowed (docs/11, "Limits"), and so is everything that no rule
+    forbids: two holidays on one day, a season of one day, and lines in any order.
+    """
+    assert setup.engine
+    monkeypatch.setenv("PASSWORD_ANNA", secrets.token_hex(6))
+    monkeypatch.setenv("PASSWORD_BORIS", secrets.token_hex(64))
+    code, _, message = setup(
+        accounts={4: "x" * 241 + "@example.test,administrator,,PASSWORD_OLGA"},
+        holidays={3: "2027-01-07,Another holiday,small"},
+        seasons={
+            2: "2027-06-01,2027-08-31,Summer,high",
+            3: "2027-05-31,2027-05-31,One day,low",
+        },
+    )
+    assert (code, message) == (0, "")
+    assert numbers(setup.engine) == {"hotels": 2, "users": 3, "holidays": 2, "seasons": 2}
+
+
+def test_the_same_account_twice_is_refused_in_a_new_database(setup):
+    """Here no stored account can reveal the mistake."""
+    code, _, message = setup(accounts={3: "Anna@example.test,manager,Hotel A,PASSWORD_BORIS"})
+    assert code != 0
+    assert "accounts.csv, line 3" in message
+    assert "anna@example.test" in message
+    assert numbers(setup.engine)["users"] == 0
+
+
+def test_overlapping_seasons_are_found_in_any_order(setup):
+    code, _, message = setup(
+        seasons={2: "2027-06-01,2027-08-31,Summer,high", 3: "2027-01-01,2027-06-01,Spring,low"}
+    )
+    assert code != 0
+    assert "seasons.csv, line 3" in message
+
+
+@pytest.mark.parametrize("day", ["20270612", "2027-W23-6", "2027-6-12"])
+def test_a_date_has_only_one_way_of_writing(setup, day):
+    """docs/schema-draft.md: "A date: a text such as `2026-12-31`". Python accepts more."""
+    code, _, message = setup(holidays={3: f"{day},Russia Day,small"})
+    assert code != 0
+    assert day in message
+
+
+def test_a_missing_password_is_called_missing(setup, monkeypatch):
+    assert setup.engine
+    monkeypatch.delenv("PASSWORD_OLGA")
+    assert "PASSWORD_OLGA is missing" in setup()[2]
+
+
+def test_a_season_that_reaches_into_the_last_year_is_enough(setup):
+    """Otherwise the season around New Year would cause a warning."""
+    moscow_time = timezone(timedelta(hours=3))
+    last_year = (datetime.now(moscow_time) + timedelta(days=364)).year
+    code, output, message = setup(
+        holidays={2: f"{last_year}-01-07,Christmas,medium", 3: None},
+        seasons={2: f"{last_year - 1}-12-25,{last_year}-01-08,New Year,high", 3: None},
+    )
+    assert code == 0
+    assert "warning" not in (output + message).lower()

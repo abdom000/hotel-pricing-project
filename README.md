@@ -14,21 +14,18 @@ make install
 
 ## Start
 
-The server needs two settings. Copy `.env.example` to `.env` and write both values into it. The file explains them.
+The server needs some settings. Copy `.env.example` to `.env` and write a value behind every name. The file explains them.
 
-This command creates the database. After an update of the project it brings the tables up to date, and it never removes data:
+Then run these commands, one after the other:
 
-```bash
-make migrate
-```
+| Command | What it does |
+|---|---|
+| `make migrate` | Creates the database. After an update of the project it brings the tables up to date, and it never removes data |
+| `make setup` | Loads the hotels, accounts, public holidays and seasons from the files in `data/`. Run it again after every change of these files |
+| `make sample` | Adds invented room types and events to the first hotel, for trying the website. `make sample SIZE=large` adds many more |
+| `make serve` | Starts the server. Press Ctrl+C to stop it. It has no pages yet, because the first one comes in phase 8 of [the plan](plans/price-calendar.md) |
 
-This one starts the server. It has no pages yet, because the first one comes in phase 8 of [the plan](plans/price-calendar.md):
-
-```bash
-make serve
-```
-
-Press Ctrl+C to stop it.
+The hotels and accounts in `data/` are invented. The seasons and the impact of every holiday are example values ([docs/open-questions.md](docs/open-questions.md)).
 
 ## Checks
 

@@ -8,6 +8,7 @@ Answered questions are in [adr/](adr/): ADR-001 to ADR-012, all accepted on 2026
 |---|---|---|
 | Which months are low, normal and high season for hotels in Kazan? | Phase 12 of the [price calendar](../plans/price-calendar.md) | The files in `data/` contain example values |
 | How strongly does each public holiday change the demand in Kazan: small, medium or large? | The same | The same |
+| Which holidays of Tatarstan belong in the file, and on which days? The days of Uraza Bayram and Kurban Bayram are [set again every year](https://www.evening-kazan.ru/obshhestvo/news/minnihanov-utverdil-daty-prazdnovaniya-uraza-bayrama-i-kurban-bayrama-v-2026-godu) | The same | `data/holidays.csv` contains only the holidays of the whole country ([Labour Code, article 112](https://legalacts.ru/kodeks/TK-RF/chast-iii/razdel-v/glava-18/statja-112/)) |
 | May the sign-in get two more protections? The cookie gets the name `__Host-session`, so another customer of Amvera cannot replace it. And our pages can no longer be shown inside another website | Phase 5. After it, the sign-in changes only with a new decision record (docs/12, "Boundaries") | Nothing is built |
 
 ## Waiting for other people

@@ -1,0 +1,15 @@
+start_date,end_date,name,level
+2026-11-01,2026-12-24,Late autumn,low
+2026-12-25,2027-01-08,New Year,high
+2027-01-09,2027-03-31,Winter,low
+2027-04-01,2027-05-31,Spring,normal
+2027-06-01,2027-08-31,Summer,high
+2027-09-01,2027-10-31,Autumn,normal
+2027-11-01,2027-12-24,Late autumn,low
+2027-12-25,2028-01-08,New Year,high
+2028-01-09,2028-03-31,Winter,low
+2028-04-01,2028-05-31,Spring,normal
+2028-06-01,2028-08-31,Summer,high
+2028-09-01,2028-10-31,Autumn,normal
+2028-11-01,2028-12-24,Late autumn,low
+2028-12-25,2028-12-31,New Year,high

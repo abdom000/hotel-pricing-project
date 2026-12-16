@@ -10,11 +10,13 @@ NPX := npx --no-install
 # Show every problem in one run, not only the first one.
 MAKEFLAGS += --keep-going
 
-.PHONY: help install versions migrate serve format check style types build test-server test-screens
+.PHONY: help install versions migrate setup sample serve format check style types build test-server test-screens
 
 help:
 	@echo "make install         install all tools inside this folder"
 	@echo "make migrate         create the database, or bring its tables up to date"
+	@echo "make setup           load the hotels, accounts, holidays and seasons in data/"
+	@echo "make sample          add invented room types and events (SIZE=large: many of them)"
 	@echo "make serve           start the server"
 	@echo "make check           build the project and run every check and every test"
 	@echo "make check PHASE=1   the same, with only the tests of phase 1 and of earlier phases"
@@ -34,8 +36,14 @@ versions:
 	$(PYTHON) -m pip freeze --exclude pip --exclude setuptools >> constraints.txt
 
 # The settings come from the file .env (README.md, "Start").
-migrate serve:
-	$(if $(wildcard .env),.venv/bin/dotenv run --) $(PYTHON) -m hotel_pricing $@
+SERVER := $(if $(wildcard .env),.venv/bin/dotenv run --) $(PYTHON) -m hotel_pricing
+SIZE := small
+
+migrate setup serve:
+	$(SERVER) $@
+
+sample:
+	$(SERVER) sample $(SIZE)
 
 check: style types build test-server test-screens
 	@echo "make check: everything passed."

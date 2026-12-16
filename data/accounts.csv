@@ -1,0 +1,4 @@
+email,role,hotel,password_variable
+manager.one@example.com,manager,Demo Hotel Volga,PASSWORD_MANAGER_ONE
+manager.two@example.com,manager,Demo Hotel Kazanka,PASSWORD_MANAGER_TWO
+administrator@example.com,administrator,,PASSWORD_ADMINISTRATOR
