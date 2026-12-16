@@ -83,8 +83,8 @@ All ten tables are created now, although this slice uses seven. After the first 
 
 ## Phase 6. The server gives the calendar
 
-- [ ] OP-3 gives the room types of the manager's hotel in alphabetical order
-- [ ] OP-5 gives 365 days in a row, starting with today in Kazan, each with a level and a price
+- [x] OP-3 gives the room types of the manager's hotel in alphabetical order
+- [x] OP-5 gives 365 days in a row, starting with today in Kazan, each with a level and a price
 
 **Proof:** `make check PHASE=6` counts the days, also at 23:30 UTC, and measures the time with the large sample data. Take three days from the answer, one of each level, and calculate them on paper with the tables in docs/06. Then ask for the room type `abc`: `not_found`.
 

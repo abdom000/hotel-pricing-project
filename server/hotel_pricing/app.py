@@ -47,6 +47,8 @@ async def refused(request: Request, error: RefusedError) -> Response:
 
 async def wrong_values(request: Request, error: RequestValidationError) -> Response:
     """Name the wrong fields, but never repeat their values (docs/10, "Errors")."""
+    if any(mistake["loc"][0] == "path" for mistake in error.errors()):
+        return refuse(request.scope, "not_found")  # an id that nothing can have (docs/11)
     fields = [
         WrongField(name=place[1], message=MESSAGES.get(mistake["type"], "This value is wrong"))
         for mistake in error.errors()

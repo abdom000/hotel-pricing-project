@@ -4,13 +4,15 @@ from collections.abc import Iterator
 from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, Depends, Path, Request, Response
 from pydantic import BaseModel, StringConstraints
 from sqlalchemy.orm import Session
 
-from hotel_pricing import access
+from hotel_pricing import access, pricing
 from hotel_pricing.access import Role, User
+from hotel_pricing.clock import kazan_date
 from hotel_pricing.guard import GuardedOperation
+from hotel_pricing.pricing import CalendarDay
 from hotel_pricing.refusals import RefusedError
 
 COOKIE = "__Host-session"  # ADR-013
@@ -76,6 +78,28 @@ UserWithPassword = Annotated[User, Depends(check_password, max_concurrency=1)]
 SignedInUser = Annotated[User, Depends(check_session)]
 
 
+def check_manager(user: SignedInUser) -> int:
+    """The hotel of the manager. An administrator has none (docs/schema-draft.md, "users")."""
+    if user.hotel_id is None:
+        raise RefusedError("not_allowed")
+    return user.hotel_id
+
+
+# An operation for managers gets the number of their hotel from here, and from nowhere else.
+OwnHotel = Annotated[int, Depends(check_manager)]
+# SQLite cannot store a larger number, so no room type has one.
+RoomTypeId = Annotated[int, Path(alias="id", ge=1, le=2**63 - 1)]
+
+
+class RoomTypeAnswer(BaseModel):
+    """One room type of OP-3 (docs/11, "Answers")."""
+
+    id: int
+    name: str
+    base_price: int
+    max_price: int
+
+
 @operations.get("/health")
 def health(database: Database) -> dict[str, str]:
     """OP-16. SQLite opens a missing file as an empty database, so a table has to be read."""
@@ -110,3 +134,28 @@ def sign_out(user: SignedInUser, database: Database, request: Request, response:
 def get_session(user: SignedInUser) -> SessionRole:
     """OP-17."""
     return SessionRole(role=user.role)
+
+
+@operations.get("/api/room-types")
+def list_room_types(hotel: OwnHotel, database: Database) -> list[RoomTypeAnswer]:
+    """OP-3."""
+    return [
+        RoomTypeAnswer(
+            id=room_type.id,
+            name=room_type.name,
+            base_price=room_type.base_price,
+            max_price=room_type.max_price,
+        )
+        for room_type in pricing.room_types_of(database, hotel)
+    ]
+
+
+@operations.get("/api/room-types/{id}/calendar")
+def get_calendar(
+    room_type_id: RoomTypeId, hotel: OwnHotel, database: Database, now: Now
+) -> list[CalendarDay]:
+    """OP-5."""
+    room_type = pricing.room_type_of(database, hotel, room_type_id)
+    if room_type is None:
+        raise RefusedError("not_found")
+    return pricing.calendar(database, room_type, kazan_date(now))

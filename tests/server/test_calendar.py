@@ -2,13 +2,14 @@
 docs/11, OP-3 and OP-5).
 """
 
+import re
 import time
 from datetime import UTC, date, datetime, timedelta
 from statistics import median
 
 import pytest
 
-from support import ADDRESS, Site, add, assert_refused, command
+from support import ADDRESS, PROJECT, Site, add, assert_refused, command
 
 pytestmark = pytest.mark.phase(6)
 
@@ -159,3 +160,42 @@ def test_an_unknown_room_type_is_not_found(tmp_path, room_type):
     site.add_room_type(hotel)
     answer = site.signed_in(ANNA).get(f"/api/room-types/{room_type}/calendar")
     assert_refused(answer, "not_found")
+
+
+def test_the_answers_have_the_fields_of_docs_11(tmp_path):
+    """docs/11, "Answers". The screens are built from this description."""
+    text = (PROJECT / "docs" / "11-contracts.md").read_text()
+    lists = dict(re.findall(r"^\| (OP-\d+) \| A list of (?:\d+ )?`{([^}]+)}`", text, re.MULTILINE))
+    site = Site(tmp_path)
+    hotel = site.add_hotel("Hotel A")
+    site.add_user(ANNA, hotel)
+    room_type = site.add_room_type(hotel)
+    browser = site.signed_in(ANNA)
+    [room] = browser.get("/api/room-types").json()
+    assert list(room) == re.findall(r'"(\w+)"', lists["OP-3"])
+    assert list(calendar(browser, room_type)[0]) == re.findall(r'"(\w+)"', lists["OP-5"])
+
+
+@pytest.mark.parametrize("room_type", [2**63 - 1, 2**63, -(10**30)])
+def test_a_number_that_the_database_cannot_store_is_not_found(tmp_path, room_type):
+    """SQLite would fail, and the user would read "Something went wrong"."""
+    site = Site(tmp_path)
+    site.add_user(ANNA, site.add_hotel("Hotel A"))
+    answer = site.signed_in(ANNA).get(f"/api/room-types/{room_type}/calendar")
+    assert_refused(answer, "not_found")
+
+
+def test_the_calendar_follows_seasons_and_the_price_of_its_own_room_type(tmp_path):
+    """docs/06: a high season alone is already Medium, and a Low day keeps the exact base price."""
+    site = Site(tmp_path)
+    hotel = site.add_hotel("Hotel A")
+    site.add_user(ANNA, hotel)
+    season = {"start_date": "2027-06-01", "end_date": "2027-08-31", "name": "Summer"}
+    add(site.engine, "seasons", level="high", **season)
+    cheap = site.add_room_type(hotel, "Cheap", base=2550, maximum=2900)
+    other = site.add_room_type(hotel, "Other", base=5000, maximum=9000)
+    browser = site.signed_in(ANNA)
+    for room_type, low, medium in ((cheap, 2550, 2900), (other, 5000, 5900)):
+        price = {day["date"]: (day["level"], day["price"]) for day in calendar(browser, room_type)}
+        assert price["2027-05-31"] == price["2027-09-01"] == ("low", low)
+        assert price["2027-06-01"] == price["2027-08-31"] == ("medium", medium)
