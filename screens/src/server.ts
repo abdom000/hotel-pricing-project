@@ -6,6 +6,12 @@ import type { components, operations } from "../../generated/server";
 export type Role = components["schemas"]["SessionRole"]["role"];
 type Refusal = components["schemas"]["Refusal"];
 
+type BodyOf<Name extends keyof operations> = operations[Name] extends {
+  requestBody: { content: { "application/json": infer Body } };
+}
+  ? Body
+  : undefined;
+
 type AnswerOf<Name extends keyof operations> = operations[Name]["responses"] extends {
   200: { content: { "application/json": infer Answer } };
 }
@@ -19,16 +25,30 @@ export class RefusedError extends Error {
   }
 }
 
+export function isRefused(error: unknown, code: Refusal["code"]): boolean {
+  return error instanceof RefusedError && error.refusal.code === code;
+}
+
 // The names of the operations are in docs/11.
 export const getSession = () => ask<"get_session">("GET", "/api/session");
+export const signIn = (body: BodyOf<"sign_in">) => ask<"sign_in">("POST", "/api/session", body);
+export const signOut = () => ask<"sign_out">("DELETE", "/api/session");
 
 /** Fails with a RefusedError, or with any other error when no answer of our server arrives. */
 async function ask<Name extends keyof operations>(
   method: string,
   address: string,
+  body?: BodyOf<Name>,
 ): Promise<AnswerOf<Name>> {
-  const answer = await fetch(address, { method });
+  const answer = await fetch(address, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (answer.status === 204) return undefined as AnswerOf<Name>;
+  // This fails when the host shows a page of its own, for example while our server is stopped.
   const content = await answer.json();
-  if (!answer.ok) throw new RefusedError(content);
-  return content;
+  if (answer.ok) return content;
+  if (content.request_id) throw new RefusedError(content);
+  throw new Error("This is not an answer of our server");
 }

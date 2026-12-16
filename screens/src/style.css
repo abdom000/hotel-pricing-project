@@ -1,0 +1,156 @@
+/* One light design for all screens. Every text has a contrast of at least 4.5 to 1. */
+:root {
+  --text: #191919;
+  --quiet-text: #595959;
+  --line: #c9c9c9;
+  --main-colour: #1757ac;
+  --error: #b3261e;
+
+  color: var(--text);
+  background: #ffffff;
+  font:
+    1rem / 1.5 system-ui,
+    sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+main {
+  max-width: 90rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+a {
+  color: var(--main-colour);
+}
+
+/* High enough for a finger. */
+button,
+input {
+  min-height: 2.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.375rem;
+  background: #ffffff;
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  padding: 0 1rem;
+  color: var(--main-colour);
+  cursor: pointer;
+}
+
+button[type="submit"] {
+  border-color: var(--main-colour);
+  background: var(--main-colour);
+  color: #ffffff;
+}
+
+button:disabled {
+  border-color: transparent;
+  background: #e6e6e6;
+  color: var(--quiet-text);
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--main-colour);
+  outline-offset: 2px;
+}
+
+input:focus-visible {
+  outline-offset: -1px;
+}
+
+.error {
+  color: var(--error);
+}
+
+[role="alert"] small {
+  display: block;
+  color: var(--quiet-text);
+}
+
+/* The name of the application and the menu */
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+header .name {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+header nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+header .error {
+  flex-basis: 100%;
+}
+
+/* The page before it knows who is signed in. Usually this takes only a moment, and then nothing
+   should flash up. */
+.start[aria-busy="true"] {
+  animation: 0s appear 0.5s backwards;
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}
+
+/* SCR-1 */
+.sign-in {
+  max-width: 24rem;
+  margin-top: min(10vh, 6rem);
+}
+
+.sign-in form,
+.sign-in .field {
+  display: grid;
+}
+
+.sign-in form {
+  gap: 0.75rem;
+}
+
+.sign-in .field {
+  gap: 0.25rem;
+}
+
+.sign-in input {
+  padding: 0 0.75rem;
+}
+
+.sign-in input[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+.sign-in .error {
+  margin: 0;
+}

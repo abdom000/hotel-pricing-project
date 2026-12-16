@@ -25,6 +25,8 @@ Then run these commands, one after the other:
 | `make sample` | Adds invented room types and events to the first hotel, for trying the website. `make sample SIZE=large` adds many more |
 | `make serve` | Builds the screens and starts the server. Open http://localhost:8000 in Chrome or Firefox. Safari cannot sign in there, because it refuses the cookie without HTTPS. Press Ctrl+C to stop the server |
 
+To sign in, use an email from `data/accounts.csv` and the password that you wrote in `.env` for this account.
+
 The hotels and accounts in `data/` are invented. The seasons and the impact of every holiday are example values ([docs/open-questions.md](docs/open-questions.md)).
 
 ## Checks

@@ -119,11 +119,11 @@ The page is almost empty in this phase. It asks OP-17 who is signed in and shows
 
 ## Phase 9. The sign-in screen
 
-- [ ] SCR-1 in its normal, loading and error state, as in docs/08. When the server does not answer, it says "Something went wrong. Try again", not "Wrong email or password"
-- [ ] Without a session, every address opens SCR-1. With one, an address that does not exist says so
-- [ ] A manager continues to the calendar page, which is still empty in this phase. An administrator sees that their part is not built yet, and at the address of the calendar "You are not allowed to see this page"
-- [ ] The menu has Calendar and Sign out for a manager, and only Sign out for an administrator
-- [ ] After a reload the user is still signed in and sees the same screen
+- [x] SCR-1 in its normal, loading and error state, as in docs/08. When the server does not answer, it says "Something went wrong. Try again", not "Wrong email or password"
+- [x] Without a session, every address opens SCR-1. With one, an address that does not exist says so
+- [x] A manager continues to the calendar page, which is still empty in this phase. An administrator sees that their part is not built yet, and at the address of the calendar "You are not allowed to see this page"
+- [x] The menu has Calendar and Sign out for a manager, and only Sign out for an administrator
+- [x] After a reload the user is still signed in and sees the same screen
 
 **Proof:** in Chrome or Firefox, a wrong password shows the message and keeps the email, the right one opens the calendar page, a reload stays there, and Sign out returns to the sign-in. Sign in as the administrator and open the address of the calendar. Sign out, stop the server and try to sign in: the message does not say that the password is wrong.
 
