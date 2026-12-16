@@ -52,7 +52,7 @@ build:
 	$(NPX) vite build --logLevel warn
 
 test-server:
-	$(PYTHON) -m pytest $(if $(PHASE),--phase $(PHASE))
+	$(PYTHON) -m pytest $(if $(PHASE),--phase=$(PHASE))
 
 test-screens: build
 	$(NPX) playwright test --pass-with-no-tests
