@@ -25,3 +25,11 @@ Commit `2413a42`, 2026-12-16
 - **Asked for:** the same message as for phase 2.
 - **Produced:** the score and the level of a day in Demand, the confirmed events in Events, and the recommended price in Pricing. `make check PHASE=3` passed with 372 tests. A whole year with 300 events takes 7 milliseconds.
 - **Changed, rejected or rolled back:** nothing was rolled back, and no existing test was changed. 3 of 40 planted mistakes were not noticed at first. One was a real gap, because the rounding hid 34% instead of 33%. New tests were added, and all 40 are noticed now.
+
+## Phase 4. The server answers, refuses and logs in one form
+
+Commit `1e30f72`, 2026-12-16
+
+- **Asked for:** the same message as for phase 2.
+- **Produced:** the health check, one form for every refusal, and one log line for every request, also when something fails that nobody expected. `make check PHASE=4` passed with 390 tests.
+- **Changed, rejected or rolled back:** nothing was rolled back, and no existing test was changed. FastAPI usually sends the answer before the database stores the changes, so a change that cannot be stored would look like a success. This order was turned around, and a new test checks it. The log names only the kind and the place of an error, because the text of many errors repeats what a user has typed. One of 24 planted mistakes was really missed, and a new test notices it now.
