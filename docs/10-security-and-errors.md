@@ -15,10 +15,10 @@ A manager sees confirmed events only as factors on the day screen and by name in
 
 - **Wrong role:** the server refuses with "not allowed" and changes nothing.
 - **Someone else's data:** for another hotel's room type, or another manager's notification, the server answers "not found", the same as for data that does not exist. The answer does not reveal that the id belongs to someone else.
-- **Sessions** end at sign-out or after 12 hours. The server checks the time itself, because a copied cookie does not expire. When the password of an account is changed, all its sessions end. The browser keeps the key in a cookie that JavaScript cannot read (ADR-011).
+- **Sessions** end at sign-out or after 12 hours. The server checks the time itself, because a copied cookie does not expire. When the password of an account is changed, all its sessions end. The browser keeps the key in a cookie that JavaScript cannot read (ADR-011) and that no other website can replace (ADR-013).
 - **Many sign-ins at once:** only one password is checked at a time, because each check needs about 64 MB of memory (ADR-011). The other sign-ins wait, and everything else keeps working meanwhile.
 - **Large requests** are refused before they are read (docs/11, "Limits"). Otherwise anyone could fill the memory of the server without signing in.
-- **Other websites:** a request that changes something must name our own address in its `Origin` header. Otherwise the server refuses with "not allowed" (ADR-011).
+- **Other websites:** a request that changes something must name our own address in its `Origin` header. Otherwise the server refuses with "not allowed" (ADR-011). No other website can show our pages inside its own (ADR-013).
 - **Announcement text is not trusted.** It may contain mistakes or instructions aimed at the AI. The answer of YandexGPT is used only if it has the expected fields. Then it goes through the checks of FR-5, and an administrator must confirm it. The text is always shown as plain text.
 - **FastAPI's own pages** (`/docs`, `/redoc` and `/openapi.json`) are switched off. They would be open to everyone, and FR-1 allows only sign-in and the health check without a session.
 - **Passwords** are stored only as an Argon2 hash (ADR-011). The setup files contain no passwords, only the names of the environment variables that hold them. The setup command refuses a password that is missing, too short or too long, and names its variable.

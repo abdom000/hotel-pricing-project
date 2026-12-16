@@ -1,6 +1,6 @@
 # Plan: the price calendar
 
-Status: reviewed on 2026-12-16 by an agent that had not written it (Lesson 5, prompt K5.4). It had 48 findings. They are part of this version of the plan. Where the plan solves a problem in another way than the reviewer proposed, the reason is under "Rejected findings".
+Status: reviewed on 2026-12-16 by an agent that had not written it (Lesson 5, prompt K5.4). It had 48 findings. They are part of this version of the plan. Where the plan solves a problem in another way than the reviewer proposed, the reason is under "Rejected findings". The two protections of ADR-013 were decided later and added to phases 5 and 8.
 
 What this slice contains and what it leaves out is in docs/12, "First slice". This plan contains no code.
 
@@ -71,16 +71,15 @@ All ten tables are created now, although this slice uses seven. After the first 
 ## Phase 5. A user can sign in and out
 
 - [ ] OP-1 starts a session and sets the cookie of ADR-011, OP-2 ends it, OP-17 gives the role
+- [ ] No other website can replace the cookie, and browsers show none of our answers inside another website (ADR-013)
 - [ ] The server refuses a session 12 hours after its sign-in. Every sign-in removes the sessions that have ended
 - [ ] A missing or wrong value is refused with the name of its field. No refusal repeats what was typed
 - [ ] A request of more than 100,000 bytes is refused before it is read
 - [ ] Only one password is checked at a time. While 100 sign-ins wait, the health check still answers in under half a second
 
-**Proof:** in the terminal, sign in with a wrong password (`wrong_credentials`), without an email (`invalid_input`, and the answer does not contain the password), and then correctly, with a capital letter in the email. The cookie has `HttpOnly`, `Secure` and `SameSite=Lax`, and its value is not in the database. Ask for the role, sign out, and ask again with the same cookie: `not_signed_in`. The log has one line for each request, and the password is in none of them.
+**Proof:** in the terminal, sign in with a wrong password (`wrong_credentials`), without an email (`invalid_input`, and the answer does not contain the password), and then correctly, with a capital letter in the email. The cookie is called `__Host-session` and has `HttpOnly`, `Secure` and `SameSite=Lax`, and its value is not in the database. Ask for the role, sign out, and ask again with the same cookie: `not_signed_in`. The log has one line for each request, and the password is in none of them.
 
 **Covers:** FR-1, NFR-6
-
-**Needs me:** the question about two more protections (docs/open-questions.md, "Waiting for me").
 
 ## Phase 6. The server gives the calendar
 
@@ -107,6 +106,7 @@ All ten tables are created now, although this slice uses seven. After the first 
 
 - [ ] The server delivers the built screens (docs/09, "Two applications"). Every address of a screen can be reloaded, and an unknown address under `/api` is still refused
 - [ ] After a new deployment, no browser keeps showing the old page
+- [ ] Another website that tries to show the page inside its own gets nothing, in all three engines (ADR-013)
 - [ ] `make check` creates the types of the server's answers from the server itself (ADR-010)
 - [ ] `make check` opens the page in the engines of Chrome, Safari and Firefox, at 360 and at 1280 pixels. The tests use HTTPS, as the real website does
 
@@ -184,7 +184,7 @@ This phase comes after the check and the audit of Lessons 8 and 9.
 | After the last day in the files, every day silently counts as an ordinary one | The setup command prints the last covered day and warns (phase 2) |
 | This computer is much faster than the server on Amvera | Phase 11 measures the speed with the limits of the plan |
 | Many sign-ins at once use up the memory or stop everyone else | One password check at a time, and a test with 100 sign-ins (phase 5) |
-| Safari refuses the cookie on this computer, where there is no HTTPS. Chrome and Firefox accept it | The cookie stays as ADR-011 describes it. The tests run over HTTPS in all three engines, and by hand I use Chrome or Firefox |
+| Safari refuses the cookie on this computer, where there is no HTTPS. Chrome and Firefox accept it | The cookie stays as ADR-011 and ADR-013 describe it. The tests run over HTTPS in all three engines, and by hand I use Chrome or Firefox |
 | A wrong `PUBLIC_ADDRESS` makes the server refuse every sign-in | The server does not start with an address that no browser would send (phase 1) |
 | The account on Amvera is not ready in time | Phases 1 to 11 do not need it |
 

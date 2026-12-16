@@ -313,3 +313,34 @@ def test_a_failure_writes_no_values_into_the_log(tmp_path, capfd, table):
     for value in (ANNA, PASSWORD, site.password_hash, "2031-05-05"):
         assert value not in written
         assert value not in answer.text
+
+
+def test_no_other_website_can_replace_the_cookie(tmp_path):
+    """ADR-013. Browsers look at the beginning of the name. They accept such a cookie only together
+    with the rules in test_the_cookie_is_protected.
+    """
+    cookie = cookie_of(sign_in(hotel_with_a_manager(tmp_path).visitor(), ANNA))
+    assert cookie.key == "__Host-session"
+
+
+def test_signing_out_removes_the_cookie(tmp_path):
+    """Without "Secure" and the path, browsers ignore a change of this cookie (ADR-013)."""
+    cookie = cookie_of(hotel_with_a_manager(tmp_path).signed_in(ANNA).delete("/api/session"))
+    assert (cookie.key, cookie.value, cookie["max-age"]) == ("__Host-session", "", "0")
+    assert cookie["secure"]
+    assert cookie["path"] == "/"
+
+
+def test_no_answer_can_be_shown_inside_another_website(tmp_path):
+    """ADR-013. It is tested with the real server, because a refusal needs the header too."""
+    site = Site(tmp_path)
+    port = free_port()
+    settings = {"DATABASE_PATH": str(site.file), "PUBLIC_ADDRESS": ADDRESS}
+    with (
+        running_server(tmp_path, port, tmp_path / "server.log", **settings),
+        Client(base_url=f"http://127.0.0.1:{port}") as browser,
+    ):
+        for path, status in (("/health", 200), ("/api/session", 401), ("/calendar/unknown", 404)):
+            answer = browser.get(path)
+            assert answer.status_code == status
+            assert answer.headers["Content-Security-Policy"] == "frame-ancestors 'none'"

@@ -50,7 +50,7 @@ On the server, inside every operation in docs/11, before anything is read or cha
 | SQLAlchemy to use the database, Alembic to change its structure, Vite to build the screens | Usual choices with FastAPI and React, listed under "Small defaults" in [open-questions.md](open-questions.md) |
 | YandexGPT for extraction | Proposed in the project concept. It can return data in a given JSON format ([Yandex documentation](https://yandex.cloud/en/docs/ai-studio/concepts/generation/structured-output)). It needs two settings: `YANDEX_API_KEY` and `YANDEX_FOLDER_ID` |
 | One website for phones and computers | Decided (ADR-001) |
-| Sign-in with a session in the database and a cookie | Decided (ADR-011) |
+| Sign-in with a session in the database and a cookie | Decided (ADR-011, ADR-013) |
 | Amvera for hosting, as one container | Decided (ADR-012) |
 
 ## Known risks

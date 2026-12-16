@@ -68,11 +68,11 @@ An address that is not in this table is refused with `not_found`. So is an id th
 
 ## Answers
 
-The answers are JSON. This table grows with every slice (docs/12). The operations that are missing here are not built yet.
+The answers are JSON. Every answer, also a refusal, has the header `Content-Security-Policy: frame-ancestors 'none'` (ADR-013). This table grows with every slice (docs/12). The operations that are missing here are not built yet.
 
 | ID | Answer |
 |---|---|
-| OP-1, OP-17 | `{"role": "manager"}` or `{"role": "administrator"}`. OP-1 also sets the cookie of ADR-011 |
+| OP-1, OP-17 | `{"role": "manager"}` or `{"role": "administrator"}`. OP-1 also sets the cookie `__Host-session` (ADR-011, ADR-013) |
 | OP-2 | Nothing (status 204) |
 | OP-3 | A list of `{"id", "name", "base_price", "max_price"}`. For the alphabetical order, capital letters make no difference and "Ё" counts as "Е" |
 | OP-5 | A list of 365 `{"date", "level", "price"}`. The first one is today in Kazan. The level is `low`, `medium` or `high` |

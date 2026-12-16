@@ -1,6 +1,6 @@
 # ADR-011: A session in the database and a cookie
 
-Status: accepted on 2026-12-16.
+Status: accepted on 2026-12-16. ADR-013 adds two protections.
 
 ## Context
 

@@ -12,7 +12,7 @@ The first slice is being built, one phase at a time. The ticked boxes in [plans/
 ## Order of work
 
 1. Decide what version 1 is (Lesson 3). Done: ADR-001 to ADR-008.
-2. Decide how it is built, and write the boundaries (Lesson 4). Done: ADR-009 to ADR-012, [schema-draft.md](schema-draft.md) and "Boundaries" below.
+2. Decide how it is built, and write the boundaries (Lesson 4). Done: ADR-009 to ADR-013, [schema-draft.md](schema-draft.md) and "Boundaries" below.
 3. Choose the first slice and plan it (Lesson 5). Done: "First slice" below and [plans/price-calendar.md](../plans/price-calendar.md), checked by a reviewer who had not written it.
 4. Write failing tests for each requirement of the slice and list them (Lesson 6). Done: [tests/TRACEABILITY.md](../tests/TRACEABILITY.md).
 5. Write the code, one phase and one commit at a time, and log each phase in `docs/generation-log.md` (Lesson 7).
@@ -55,7 +55,7 @@ These things change only with a new record in `docs/adr/`. An agent stops and as
 | What | Described in | What can go wrong |
 |---|---|---|
 | The structure of the database, after the first migration | [schema-draft.md](schema-draft.md) | Stored data is lost (NFR-7) |
-| Sign-in, sessions and permission checks | ADR-011, docs/10 "Rules" | One hotel sees the data of another (FR-1, FR-2) |
+| Sign-in, sessions and permission checks | ADR-011, ADR-013, docs/10 "Rules" | One hotel sees the data of another (FR-1, FR-2) |
 | Secrets and the names of environment variables | docs/10 "Rules" | A secret gets into the repository, or the server does not start (NFR-3) |
 | Publishing: the Dockerfile, the Amvera settings and the path `/data` | ADR-012 | The next deployment deletes the database (NFR-7) |
 | Existing tests | [tests/TRACEABILITY.md](../tests/TRACEABILITY.md) | A test that was changed until it passes proves nothing. New tests may always be added |
