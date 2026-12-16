@@ -1,0 +1,7 @@
+# What the server needs to run (docs/09, "Technology").
+alembic==1.20.1
+fastapi==0.168.1
+pwdlib[argon2]==0.4.2
+SQLAlchemy==2.1.10
+tzdata==2026.6
+uvicorn==0.57.0
