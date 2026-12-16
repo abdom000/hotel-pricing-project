@@ -1,6 +1,6 @@
 # Database draft
 
-This is the design of the SQLite database (ADR-007), not the database itself. The tables are created in the first phase of the code.
+This is the design of the SQLite database (ADR-007). The tables themselves are in `server/hotel_pricing/migrations/versions/0001_first_tables.py`. A test compares both, column by column, and tries the values that the rules below forbid (`tests/server/test_database.py`).
 
 Every column and rule names what needs it. These words mean the same in every table:
 

@@ -12,6 +12,24 @@ You need Python 3.11 or newer and Node 22.12 or newer. Everything is installed i
 make install
 ```
 
+## Start
+
+The server needs two settings. Copy `.env.example` to `.env` and write both values into it. The file explains them.
+
+This command creates the database. After an update of the project it brings the tables up to date, and it never removes data:
+
+```bash
+make migrate
+```
+
+This one starts the server. It has no pages yet, because the first one comes in phase 8 of [the plan](plans/price-calendar.md):
+
+```bash
+make serve
+```
+
+Press Ctrl+C to stop it.
+
 ## Checks
 
 One command builds the project and checks everything. It fails if a single check fails.

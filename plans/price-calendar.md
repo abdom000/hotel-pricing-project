@@ -23,10 +23,10 @@ Existing tests are never changed to make a phase pass (docs/12, "Boundaries").
 
 ## Phase 1. The database refuses wrong rows
 
-- [ ] One migration creates all ten tables of docs/schema-draft.md with all their rules
-- [ ] Relations between tables are checked on every connection
-- [ ] The path of the database file and our own address come from the settings `DATABASE_PATH` and `PUBLIC_ADDRESS`. `.env.example` lists them without real values
-- [ ] A command stops when a setting is missing or wrong, and names it (docs/11, "Commands")
+- [x] One migration creates all ten tables of docs/schema-draft.md with all their rules
+- [x] Relations between tables are checked on every connection
+- [x] The path of the database file and our own address come from the settings `DATABASE_PATH` and `PUBLIC_ADDRESS`. `.env.example` lists them without real values
+- [x] A command stops when a setting is missing or wrong, and names it (docs/11, "Commands")
 
 **Proof:** `make check PHASE=1` compares the tables with docs/schema-draft.md, column by column. Then it tries wrong rows, and unusual rows that are correct, in the tables made by the migration. Every wrong row is a correct row with one change, and every rule of the database has to refuse at least one of them. By hand, start the server without `DATABASE_PATH` and then without `PUBLIC_ADDRESS`: it stops and names the missing one both times.
 
@@ -146,6 +146,7 @@ The page is almost empty in this phase. It asks OP-17 who is signed in and shows
 - [ ] One container contains the server and the built screens
 - [ ] Every start runs the migration, then the setup command, then the server. When one of the first two fails, the server does not start
 - [ ] `SAMPLE_DATA=small` or `SAMPLE_DATA=large` also adds the sample data, because managers cannot add room types yet
+- [ ] The tests of phase 1 also pass inside the container, because its version of SQLite can be older than the one on this computer. Some versions accept 30 February when a rule does not expect it
 - [ ] The container runs with the limits of the Amvera plan: 0.25 of a processor and 0.5 GB of memory. With the large sample data the calendar still appears in under 2 seconds
 
 **Proof:** start the container with these limits and the large sample data, open the calendar, and read the time in the developer tools. Ask for `/docs`, `/redoc` and `/openapi.json` with `curl -i`: 404 each time. Replace the container by a new one with the same data folder: the manager is still signed in. Make a mistake in a season file and start again: the container stops, and its log names the line.

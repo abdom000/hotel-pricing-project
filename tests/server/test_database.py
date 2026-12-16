@@ -344,6 +344,20 @@ def test_a_new_notification_is_unread(tmp_path):
         assert found.scalar() == 0
 
 
+@pytest.mark.parametrize(
+    "value",
+    ["2027-01-01", "2027-01-01 later", "2027-01-01 00:00:00.000000+03:00"],
+    ids=["no time", "not a time", "another time zone"],
+)
+def test_the_end_of_a_session_is_a_time_in_utc(tmp_path, value):
+    """The server compares it with the time now. Written in another way, it would be compared
+    wrongly, and the session could last longer than 12 hours.
+    """
+    engine = database_with_one_row_in_every_table(tmp_path)
+    with pytest.raises(IntegrityError, match="sessions_expires_at"):
+        add(engine, "sessions", **SECOND["sessions"] | {"expires_at": value})
+
+
 def test_two_hotels_may_use_the_same_room_type_name(tmp_path):
     engine = database_with_one_row_in_every_table(tmp_path)
     add(engine, "hotels", **SECOND["hotels"])

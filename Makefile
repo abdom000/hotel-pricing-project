@@ -10,10 +10,12 @@ NPX := npx --no-install
 # Show every problem in one run, not only the first one.
 MAKEFLAGS += --keep-going
 
-.PHONY: help install versions format check style types build test-server test-screens
+.PHONY: help install versions migrate serve format check style types build test-server test-screens
 
 help:
 	@echo "make install         install all tools inside this folder"
+	@echo "make migrate         create the database, or bring its tables up to date"
+	@echo "make serve           start the server"
 	@echo "make check           build the project and run every check and every test"
 	@echo "make check PHASE=1   the same, with only the tests of phase 1 and of earlier phases"
 	@echo "make format          rewrite the code in the agreed style"
@@ -30,6 +32,10 @@ versions:
 	$(PYTHON) -m pip install --quiet -r requirements-dev.txt
 	@echo '# Exact versions of everything that requirements-dev.txt needs. Written by "make versions".' > constraints.txt
 	$(PYTHON) -m pip freeze --exclude pip --exclude setuptools >> constraints.txt
+
+# The settings come from the file .env (README.md, "Start").
+migrate serve:
+	$(if $(wildcard .env),.venv/bin/dotenv run --) $(PYTHON) -m hotel_pricing $@
 
 check: style types build test-server test-screens
 	@echo "make check: everything passed."
