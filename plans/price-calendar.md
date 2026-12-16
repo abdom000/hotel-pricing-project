@@ -92,11 +92,12 @@ All ten tables are created now, although this slice uses seven. After the first 
 
 ## Phase 7. Nobody gets data that is not theirs
 
-- [ ] Every operation except OP-1 and OP-16 refuses without a session and with a session that has ended
-- [ ] OP-3 and OP-5 refuse an administrator
-- [ ] OP-5 answers for a room type of another hotel exactly as for an id that does not exist
-- [ ] A change without our own address in its `Origin` header is refused
-- [ ] One test goes through all operations that the server really has and compares them with docs/11. A new operation without a check makes it fail
+- [x] Every operation except OP-1 and OP-16 refuses without a session and with a session that has ended
+- [x] OP-3 and OP-5 refuse an administrator
+- [x] OP-5 answers for a room type of another hotel exactly as for an id that does not exist
+- [x] A change without our own address in its `Origin` header is refused
+- [x] A cookie whose name only looks like ours is ignored (ADR-013)
+- [x] One test goes through all operations that the server really has and compares them with docs/11. A new operation without a check makes it fail
 
 **Proof:** in the terminal, as the manager of the second hotel, ask for a room type of the first one and for one that does not exist. Both answers are `not_found` and differ only in the request id. Sign out with a foreign `Origin` and without one: `not_allowed` both times. Break the hotel check, and then add an operation without any check: the permission tests fail both times.
 

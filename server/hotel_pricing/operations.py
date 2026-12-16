@@ -31,6 +31,20 @@ def read_clock(request: Request) -> datetime:
     return now
 
 
+def read_session_key(request: Request) -> str:
+    """The key in our cookie, or an empty text. The name has to be exactly ours.
+
+    `request.cookies` must not be used for this. It removes strange spaces before a name, and
+    with such a space another website could put its own cookie in the place of ours (ADR-013).
+    """
+    for header in request.headers.getlist("cookie"):
+        for cookie in header.split(";"):
+            name, _, value = cookie.strip(" ").partition("=")
+            if name == COOKIE:
+                return value
+    return ""
+
+
 # "function" means that the changes are stored before the answer is sent. Usually FastAPI sends the
 # answer first, and then a change that cannot be stored would look like a success.
 #
@@ -38,6 +52,7 @@ def read_clock(request: Request) -> datetime:
 # database, many at once would use up all threads of the server, and nobody would get an answer.
 Database = Annotated[Session, Depends(open_session, scope="function", max_concurrency=1)]
 Now = Annotated[datetime, Depends(read_clock)]
+SessionKey = Annotated[str, Depends(read_session_key)]
 
 
 class Credentials(BaseModel):
@@ -63,9 +78,9 @@ def check_password(credentials: Credentials, request: Request) -> User:
     return user
 
 
-def check_session(database: Database, now: Now, request: Request) -> User:
+def check_session(database: Database, now: Now, key: SessionKey, request: Request) -> User:
     """Every operation that is not for everyone needs this user (docs/10, "Who may do what")."""
-    user = access.signed_in_user(database, request.cookies.get(COOKIE, ""), now)
+    user = access.signed_in_user(database, key, now)
     if user is None:
         raise RefusedError("not_signed_in")
     request.state.role = user.role
@@ -124,9 +139,9 @@ def sign_in(
 
 
 @operations.delete("/api/session", status_code=204)
-def sign_out(user: SignedInUser, database: Database, request: Request, response: Response) -> None:
+def sign_out(user: SignedInUser, database: Database, key: SessionKey, response: Response) -> None:
     """OP-2. The key stops working on the server. Removing the cookie alone would not be enough."""
-    access.end_session(database, request.cookies[COOKIE])
+    access.end_session(database, key)
     response.delete_cookie(COOKIE, secure=True, httponly=True, samesite="lax")
 
 

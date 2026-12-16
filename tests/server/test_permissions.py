@@ -5,6 +5,7 @@ operation is included without changing this file, and it fails here when it has 
 """
 
 import re
+from datetime import timedelta
 
 import pytest
 
@@ -150,3 +151,35 @@ def test_every_change_must_come_from_our_own_address(tmp_path, origin):
 def test_the_pages_of_fastapi_are_switched_off(tmp_path, address):
     """docs/10, "Rules". They would show every operation to everyone."""
     assert_refused(two_hotels(tmp_path).visitor().get(address), "not_found")
+
+
+@pytest.mark.parametrize("ended_by", ["time", "sign-out"])
+@pytest.mark.parametrize("email", [ANNA, OLGA], ids=["manager", "administrator"])
+def test_fr_1_every_operation_is_refused_after_the_session_has_ended(tmp_path, email, ended_by):
+    """The browser forgets the cookie, but somebody may have copied it before."""
+    site = two_hotels(tmp_path)
+    browser = site.signed_in(email)
+    thief = site.visitor()
+    thief.headers["Cookie"] = f"__Host-session={browser.cookies['__Host-session']}"
+    assert thief.get("/api/session").status_code == 200
+    if ended_by == "time":
+        site.now += timedelta(hours=12)
+    else:
+        browser.delete("/api/session")
+    for name, method, path in operations(site.app):
+        if name not in ("sign_in", "health"):
+            assert_refused(send(thief, method, path, site.room_type), "not_signed_in")
+
+
+def test_reading_changes_nothing(tmp_path):
+    """docs/11: "A `GET` request never changes anything." Only for this reason the server accepts
+    it without our own address in the Origin header.
+    """
+    site = two_hotels(tmp_path)
+    browsers = [site.signed_in(email) for email in (ANNA, BORIS, OLGA)]
+    before = site.file.read_bytes()
+    for _, method, path in operations(site.app):
+        if method == "GET":
+            for browser in browsers:
+                send(browser, method, path, site.room_type)
+    assert site.file.read_bytes() == before

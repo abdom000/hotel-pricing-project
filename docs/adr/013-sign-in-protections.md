@@ -25,8 +25,9 @@ The details are part of this decision:
 
 - Browsers accept a cookie whose name begins with `__Host-` only over HTTPS, for one exact address and for all of its paths ([MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie)). So a website with another address can neither set it nor replace it.
 - The header is `Content-Security-Policy: frame-ancestors 'none'`. All browsers [understand it since 2018](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-ancestors).
+- The server accepts a cookie only when its whole name is the same. Chrome and Firefox let another website set a name that begins with an invisible space, and the library that usually reads cookies removes this space. So the first attack worked again on our own server, until the server compared the name itself.
 
-With both, the two attacks failed in all three engines.
+With these three details, both attacks failed in all three engines.
 
 ## Consequence
 

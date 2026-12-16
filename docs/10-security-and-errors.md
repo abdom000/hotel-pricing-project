@@ -15,7 +15,7 @@ A manager sees confirmed events only as factors on the day screen and by name in
 
 - **Wrong role:** the server refuses with "not allowed" and changes nothing.
 - **Someone else's data:** for another hotel's room type, or another manager's notification, the server answers "not found", the same as for data that does not exist. The answer does not reveal that the id belongs to someone else.
-- **Sessions** end at sign-out or after 12 hours. The server checks the time itself, because a copied cookie does not expire. When the password of an account is changed, all its sessions end. The browser keeps the key in a cookie that JavaScript cannot read (ADR-011) and that no other website can replace (ADR-013).
+- **Sessions** end at sign-out or after 12 hours. The server checks the time itself, because a copied cookie does not expire. When the password of an account is changed, all its sessions end. The browser keeps the key in a cookie that JavaScript cannot read (ADR-011) and that no other website can replace (ADR-013). The server ignores a cookie whose name only looks like ours.
 - **Many sign-ins at once:** only one password is checked at a time, because each check needs about 64 MB of memory (ADR-011). The other sign-ins wait, and everything else keeps working meanwhile.
 - **Large requests** are refused before they are read (docs/11, "Limits"). Otherwise anyone could fill the memory of the server without signing in.
 - **Other websites:** a request that changes something must name our own address in its `Origin` header. Otherwise the server refuses with "not allowed" (ADR-011). No other website can show our pages inside its own (ADR-013).

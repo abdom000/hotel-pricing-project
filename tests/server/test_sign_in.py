@@ -323,6 +323,35 @@ def test_no_other_website_can_replace_the_cookie(tmp_path):
     assert cookie.key == "__Host-session"
 
 
+@pytest.mark.parametrize("name", [b"\xa0__Host-session", b"\x85__Host-session", b"__host-session"])
+def test_a_cookie_with_almost_the_same_name_is_not_ours(tmp_path, name):
+    """ADR-013. Chrome and Firefox let another website set a cookie whose name begins with a strange
+    space. Only the real server receives this byte unchanged, the test client would replace it.
+    """
+    site = hotel_with_a_manager(tmp_path)
+    site.add_user("olga@example.test", None)
+    port = free_port()
+    settings = {"DATABASE_PATH": str(site.file), "PUBLIC_ADDRESS": ADDRESS}
+    with (
+        running_server(tmp_path, port, tmp_path / "server.log", **settings),
+        Client(base_url=f"http://127.0.0.1:{port}", headers={"Origin": ADDRESS}) as browser,
+    ):
+        key, foreign_key = (
+            cookie_of(sign_in(browser, email)).value.encode()
+            for email in (ANNA, "olga@example.test")
+        )
+        ours, foreign = b"__Host-session=" + key, name + b"=" + foreign_key
+        both = [{"Cookie": ours + b"; " + foreign}, {"Cookie": foreign + b"; " + ours}]
+        for cookies in both:
+            assert browser.get("/api/session", headers=cookies).json() == {"role": "manager"}
+        assert_refused(browser.get("/api/session", headers={"Cookie": foreign}), "not_signed_in")
+        # Signing out ends our own session and not the foreign one.
+        assert browser.delete("/api/session", headers=both[0]).status_code == 204
+        assert_refused(browser.get("/api/session", headers={"Cookie": ours}), "not_signed_in")
+        foreign = {"Cookie": b"__Host-session=" + foreign_key}
+        assert browser.get("/api/session", headers=foreign).json() == {"role": "administrator"}
+
+
 def test_signing_out_removes_the_cookie(tmp_path):
     """Without "Secure" and the path, browsers ignore a change of this cookie (ADR-013)."""
     cookie = cookie_of(hotel_with_a_manager(tmp_path).signed_in(ANNA).delete("/api/session"))
