@@ -60,9 +60,9 @@ All ten tables are created now, although this slice uses seven. After the first 
 
 ## Phase 4. The server answers, refuses and logs in one form
 
-- [ ] OP-16 reads from one of our tables, so it answers "ok" only when the database and its tables are there
-- [ ] Every refusal has the form described in docs/11, also for an unknown address
-- [ ] Every operation writes one log line with the five fields of NFR-6, also when something fails that nobody expected. The text of an error contains no values (docs/10, "Rules")
+- [x] OP-16 reads from one of our tables, so it answers "ok" only when the database and its tables are there
+- [x] Every refusal has the form described in docs/11, also for an unknown address
+- [x] Every operation writes one log line with the five fields of NFR-6, also when something fails that nobody expected. The text of an error contains no values (docs/10, "Rules")
 
 **Proof:** ask for the health check: "ok". Start the server with an empty file as its database: `unavailable`. Ask for an address that does not exist: the refusal has a code, a message and a request id, and the same id is in the log.
 

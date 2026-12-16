@@ -23,7 +23,7 @@ Then run these commands, one after the other:
 | `make migrate` | Creates the database. After an update of the project it brings the tables up to date, and it never removes data |
 | `make setup` | Loads the hotels, accounts, public holidays and seasons from the files in `data/`. Run it again after every change of these files |
 | `make sample` | Adds invented room types and events to the first hotel, for trying the website. `make sample SIZE=large` adds many more |
-| `make serve` | Starts the server. Press Ctrl+C to stop it. It has no pages yet, because the first one comes in phase 8 of [the plan](plans/price-calendar.md) |
+| `make serve` | Starts the server. Press Ctrl+C to stop it. It has no pages yet, because the first one comes in phase 8 of [the plan](plans/price-calendar.md). Only http://localhost:8000/health answers: `ok` means that the server can read its database |
 
 The hotels and accounts in `data/` are invented. The seasons and the impact of every holiday are example values ([docs/open-questions.md](docs/open-questions.md)).
 
@@ -43,10 +43,10 @@ make check
 | `make test-server` | The tests in `tests/server` | pytest |
 | `make test-screens` | The tests in `tests/screens`, in the engines of Chrome, Safari and Firefox | Playwright |
 
-The tests are written before the code. While a plan is being built, the tests of later phases therefore fail. This command leaves them out, and it has to pass before phase 1 is committed:
+The tests are written before the code. While a plan is being built, the tests of later phases therefore fail. With a number, the command leaves them out. This one has to pass before phase 4 is committed:
 
 ```bash
-make check PHASE=1
+make check PHASE=4
 ```
 
 `make format` corrects the style. It changes files.

@@ -34,7 +34,9 @@ def main(arguments: list[str]) -> int:
     try:
         settings = read_settings(os.environ)
         if chosen.command == "serve":
-            uvicorn.run(create_app(settings), host=chosen.host, port=chosen.port)
+            # The server writes its own log (log.py). The one of uvicorn would contain addresses.
+            app = create_app(settings)
+            uvicorn.run(app, host=chosen.host, port=chosen.port, access_log=False)
         else:
             print(change_database(open_database(settings.database_path), chosen))
     except (WrongSettingsError, NotReadyError, WrongFilesError) as problem:

@@ -5,10 +5,12 @@
 import json
 
 import pytest
+from sqlalchemy import text
 
 from hotel_pricing.app import create_app
+from hotel_pricing.operations import Database
 from hotel_pricing.settings import Settings
-from support import ADDRESS, Site, assert_refused
+from support import ADDRESS, Site, assert_refused, rows
 
 pytestmark = pytest.mark.phase(4)
 
@@ -87,3 +89,85 @@ def test_the_request_id_of_a_refusal_is_in_the_log(tmp_path, capfd):
     [line] = [json.loads(line) for line in "".join(capfd.readouterr()).splitlines()]
     assert line["request_id"] == refusal["request_id"]
     assert line["result"] == "not_found"
+
+
+@pytest.mark.parametrize(
+    ("method", "address"), [("GET", "/health/"), ("POST", "/health"), ("GET", "/Health")]
+)
+def test_only_the_exact_request_of_docs_11_is_an_operation(tmp_path, method, address):
+    """docs/11: "An address that is not in this table is refused with `not_found`." """
+    answer = Site(tmp_path).visitor().request(method, address, follow_redirects=False)
+    assert_refused(answer, "not_found")
+
+
+def log_of(output):
+    [line] = [json.loads(line) for line in "".join(output).splitlines()]
+    return line
+
+
+def test_the_text_of_an_unexpected_error_stays_out_of_the_log(tmp_path, capfd):
+    """docs/10, "Rules": logs never contain the values of a request, "also not inside the text of
+    an error". Many errors of Python repeat the value that caused them.
+    """
+    site = Site(tmp_path)
+
+    @site.app.get("/broken")
+    def broken() -> int:
+        return int("something that a user has typed")
+
+    visitor = site.visitor()
+    capfd.readouterr()
+    answer = visitor.get("/broken")
+    assert_refused(answer, "unavailable")
+    line = log_of(capfd.readouterr())
+    assert "typed" not in answer.text + str(line)
+    assert (line["operation"], line["result"]) == ("broken", "unavailable")
+    assert line["request_id"] == answer.json()["request_id"]
+    assert line["error"] == "ValueError"
+    assert "test_refusals.py" in line["places"][-1]
+
+
+def test_the_log_names_our_own_code_when_the_database_fails(tmp_path, capfd):
+    """The last place is inside SQLAlchemy, which does not help to find the mistake."""
+    site = Site(tmp_path)
+    site.app = create_app(Settings(database_path=tmp_path / "other.db", public_address=ADDRESS))
+    visitor = site.visitor()
+    capfd.readouterr()
+    visitor.get("/health")
+    line = log_of(capfd.readouterr())
+    assert line["error"] == "OperationalError: no such table: hotels"
+    assert any(place.startswith("operations.py:") for place in line["places"])
+
+
+def test_a_change_that_cannot_be_stored_is_not_a_success(tmp_path):
+    """The changes have to be stored before the answer is sent. Here SQLite checks the relation
+    only at the very end, when the operation has already returned its result.
+    """
+    site = Site(tmp_path)
+
+    @site.app.post("/broken")
+    def broken(database: Database) -> dict[str, str]:
+        database.execute(text("PRAGMA defer_foreign_keys = ON"))
+        database.execute(
+            text(
+                "INSERT INTO room_types (hotel_id, name, base_price, max_price)"
+                " VALUES (999, 'Standard', 3000, 5000)"
+            )
+        )
+        return {"status": "ok"}
+
+    assert_refused(site.visitor().post("/broken"), "unavailable")
+    assert rows(site.engine, "room_types") == []
+
+
+def test_a_failed_operation_changes_nothing(tmp_path):
+    """docs/10, "Errors": a refusal stores nothing, also when the operation had already begun."""
+    site = Site(tmp_path)
+
+    @site.app.post("/broken")
+    def broken(database: Database) -> None:
+        database.execute(text("INSERT INTO hotels (name) VALUES ('Half finished')"))
+        raise RuntimeError
+
+    assert_refused(site.visitor().post("/broken"), "unavailable")
+    assert rows(site.engine, "hotels") == []
