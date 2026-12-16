@@ -16,6 +16,10 @@ Every screen has four states: normal, empty, loading and error.
 
 - The level is always written as a word, not only shown as a colour.
 - Every screen has its own address. After a reload the user is still signed in and sees the same screen (OP-17).
+- Without a session, or when the session has ended, the sign-in screen opens instead of every other screen (docs/10, "Errors").
+- An address that does not exist shows "This page does not exist".
+- When something fails that this page does not describe, the user sees "Something went wrong. Try again" (docs/10, "Errors").
+- When a text had no details at all, SCR-7 says "No details were found. Fill them in by hand". The message is the same when YandexGPT found nothing and when it did not answer.
 - When no room type has been chosen yet, the calendar and the day show the first one in the list.
 - A user who opens a screen of the other role sees "You are not allowed to see this page" and no data.
 - The interface is in English. Announcements may be in Russian.

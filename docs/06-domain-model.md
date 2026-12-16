@@ -103,4 +103,11 @@ A notification never becomes unread again.
 
 Version 1 deletes nothing that a user has entered. Events are rejected, not deleted. Room types can be changed but not deleted.
 
-The setup command is different. Every time it runs, it replaces all holidays and seasons with the ones in its files (FR-16). Otherwise a renamed holiday would count twice. It adds and updates hotels and accounts, including their passwords, but never removes them.
+The setup command is different. Every time it runs, it replaces all holidays and seasons with the ones in its files (FR-16). Otherwise a renamed holiday would count twice. It adds new hotels and accounts and updates the passwords of the accounts, but it never removes a hotel or an account.
+
+An account keeps its role and its hotel. The setup command refuses a file that would change one of them, for two reasons:
+
+- A hotel is found by its name. With a corrected name in the files, the command would add a second hotel, and the manager would move to it and see an empty calendar.
+- A final price exists only because a manager of that hotel decided it (INV-2). After a move, this would no longer be true for the earlier decisions.
+
+So version 1 has no way to rename a hotel. A manager who changes to another hotel gets a new account.

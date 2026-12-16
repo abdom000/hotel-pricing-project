@@ -1,6 +1,14 @@
 # Open questions
 
-Answered questions are in [adr/](adr/): ADR-001 to ADR-012, all accepted on 2026-12-16. Nothing is waiting for my decision.
+Answered questions are in [adr/](adr/): ADR-001 to ADR-012, all accepted on 2026-12-16.
+
+## Waiting for me
+
+| Question | Needed for | Until then |
+|---|---|---|
+| Which months are low, normal and high season for hotels in Kazan? | Phase 12 of the [price calendar](../plans/price-calendar.md) | The files in `data/` contain example values |
+| How strongly does each public holiday change the demand in Kazan: small, medium or large? | The same | The same |
+| May the sign-in get two more protections? The cookie gets the name `__Host-session`, so another customer of Amvera cannot replace it. And our pages can no longer be shown inside another website | Phase 5. After it, the sign-in changes only with a new decision record (docs/12, "Boundaries") | Nothing is built |
 
 ## Waiting for other people
 
@@ -34,8 +42,11 @@ Notifications and screens:
 Data and tools:
 
 - Accounts are created by the setup command. There is no registration page.
+- An account keeps its role and its hotel. The setup command cannot rename a hotel.
 - A session lasts 12 hours, and passwords have 12 to 128 characters.
 - The system stores who made a decision, but not when.
 - Nothing that a user has entered is deleted in version 1.
 - The setup command replaces all holidays and seasons with the ones in its files.
+- When a password is changed, all sessions of this account end.
+- A request may have up to 100,000 bytes.
 - The server uses SQLAlchemy and Alembic for the database. The screens are built with Vite.

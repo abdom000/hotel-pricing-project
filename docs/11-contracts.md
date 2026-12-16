@@ -26,7 +26,7 @@ Except for OP-1 and OP-16, every operation refuses with `not_signed_in` when the
 | OP-16 | `health` | Everyone | none | "ok", only when one of our tables can be read | `unavailable`: the database does not answer or has no tables | FR-1 |
 | OP-17 | `get_session` | Manager, administrator | none | The role of the signed-in user | never | FR-1 |
 
-The setup command (FR-16) runs every time the server starts, and the developer can also run it by hand. It is not an operation that users can call.
+The setup command (FR-16) runs every time the server starts, and the developer can also run it by hand. It is not an operation that users can call. See "Commands" below.
 
 ## How the screens call the operations
 
@@ -64,6 +64,20 @@ Every refusal has the same form: `code`, `message`, `request_id`, and `fields`, 
 | `invalid_input` | 422 |
 | `unavailable` | 503 |
 
+An address that is not in this table is refused with `not_found`. So is an id that is not a number, such as `abc`. Every operation can also be refused with `unavailable`, when something fails that nobody expected (docs/10, "Errors").
+
+## Answers
+
+The answers are JSON. This table grows with every slice (docs/12). The operations that are missing here are not built yet.
+
+| ID | Answer |
+|---|---|
+| OP-1, OP-17 | `{"role": "manager"}` or `{"role": "administrator"}`. OP-1 also sets the cookie of ADR-011 |
+| OP-2 | Nothing (status 204) |
+| OP-3 | A list of `{"id", "name", "base_price", "max_price"}`. For the alphabetical order, capital letters make no difference and "Ё" counts as "Е" |
+| OP-5 | A list of 365 `{"date", "level", "price"}`. The first one is today in Kazan. The level is `low`, `medium` or `high` |
+| OP-16 | `{"status": "ok"}` |
+
 ## The same request sent twice
 
 - `sign_in`: there are two sessions, and each one works until it ends.
@@ -85,3 +99,35 @@ Every refusal has the same form: `code`, `message`, `request_id`, and `fields`, 
 | Event description | up to 2,000 characters |
 | Announcement text | 1 to 10,000 characters |
 | Any price | a whole number from 1 to 1,000,000 roubles |
+| A whole request | up to 100,000 bytes. A larger one is refused with `invalid_input` before it is read |
+
+## Commands
+
+The developer runs them on the server, as `python -m hotel_pricing <command>`.
+
+| Command | What it does |
+|---|---|
+| `migrate` | Creates the tables, or brings them up to date. Running it again changes nothing |
+| `setup` | Loads the setup files from the folder `data` (FR-16). `--data` names another folder |
+| `sample small`, `sample large` | Adds invented room types and events to the first hotel, for trying the website. It does nothing when the database already has room types or events |
+| `serve` | Starts the server. `--host` and `--port` change where it listens |
+
+All commands need two settings. A command that misses one, or finds a wrong one, names it and stops (NFR-3).
+
+| Setting | Value |
+|---|---|
+| `DATABASE_PATH` | The file of the database as a full path, such as `/data/hotel.db`. Its folder must exist. A path without the first `/` is refused: on Amvera it would work until the next deployment, and then all data would be gone (ADR-012) |
+| `PUBLIC_ADDRESS` | Our own address, exactly as a browser writes it in the `Origin` header (ADR-011), such as `https://hotel.example`: small letters, and no slash or path at the end. `http://` is accepted only for `localhost`, because everywhere else the cookie of ADR-011 needs HTTPS |
+
+## Setup files
+
+| File | Columns |
+|---|---|
+| `hotels.csv` | `name` |
+| `accounts.csv` | `email`, `role`, `hotel` (empty for an administrator), `password_variable`: the name of the environment variable with the password |
+| `holidays.csv` | `date`, `name`, `impact` |
+| `seasons.csv` | `start_date`, `end_date`, `name`, `level` |
+
+The values follow the rules of [schema-draft.md](schema-draft.md). The command reads all four files first. When one of them has a mistake, the command names the file and the line and changes nothing.
+
+At the end the command counts the hotels, accounts, holidays and seasons in the database. It also prints the last day that the holidays and the seasons cover, and it warns when the calendar already shows a year for which the files have no holiday or no season. From then on, every day would silently count as an ordinary one.
