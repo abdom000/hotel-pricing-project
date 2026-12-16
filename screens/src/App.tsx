@@ -44,6 +44,9 @@ export function App() {
     return () => removeEventListener("pageshow", showAgain);
   }, [askWhoIsSignedIn]);
 
+  // The address stays, so after a new sign-in the manager is back at the same room type.
+  const showSignIn = useCallback(() => setSession("none"), []);
+
   function enter(role: Role) {
     if (path !== FIRST_SCREEN[role]) moveTo(FIRST_SCREEN[role]);
     setSession(role);
@@ -51,7 +54,7 @@ export function App() {
 
   function leave() {
     moveTo("/");
-    setSession("none");
+    showSignIn();
   }
 
   if (session === "unknown") {
@@ -73,15 +76,16 @@ export function App() {
   return (
     <>
       <Menu role={session} onSignedOut={leave} />
-      <main>{screenAt(path, session)}</main>
+      <main>{screenAt(path, session, showSignIn)}</main>
     </>
   );
 }
 
 /** docs/08, "Rules for all screens". The server checks the role again for everything it shows. */
-function screenAt(path: string, role: Role): ReactNode {
+function screenAt(path: string, role: Role, onSessionEnded: () => void): ReactNode {
   if (path === "/calendar") {
-    return role === "manager" ? <Calendar /> : <h1>You are not allowed to see this page</h1>;
+    if (role !== "manager") return <h1>You are not allowed to see this page</h1>;
+    return <Calendar onSessionEnded={onSessionEnded} />;
   }
   if (path === "/") return <h1>This part is not built yet</h1>;
   return <h1>This page does not exist</h1>;

@@ -202,3 +202,200 @@ test("@phase10 NFR-1 the calendar is shown in under 2 seconds", async ({ page, l
   );
   expect(await shown.jsonValue()).toBeLessThan(2000);
 });
+
+for (const timezoneId of ["Pacific/Honolulu", "Pacific/Kiritimati"]) {
+  test.describe(() => {
+    test.use({ timezoneId });
+
+    test(`@phase10 every day stands in its month and under its weekday, seen from ${timezoneId}`, async ({
+      page,
+      website,
+    }) => {
+      // These are dates in Kazan (docs/06, "Entities"), also when the manager travels.
+      await signIn(page, website);
+      await expect(page.locator("time")).toHaveCount(365);
+      const [first] = await fromServer<RoomType[]>(page, website, "/api/room-types");
+      const days = await fromServer<Day[]>(page, website, `/api/room-types/${first?.id}/calendar`);
+      const names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      const places = await page.locator("time").evaluateAll((times, names) => {
+        const left = (element: Element) => Math.round(element.getBoundingClientRect().left);
+        return times.map((time) => {
+          const month = time.closest("section");
+          const cell = time.closest("li");
+          if (!month || !cell) return "outside of a month";
+          const weekday = [...month.querySelectorAll("*")].find(
+            (element) => names.includes(element.innerHTML) && left(element) === left(cell),
+          );
+          const heading = month.querySelector("h2")?.textContent;
+          return `${weekday?.textContent} ${time.textContent} ${heading}`;
+        });
+      }, names);
+      const months =
+        "January February March April May June July August September October November December";
+      expect(places).toEqual(
+        days.map(({ date }) => {
+          const day = new Date(`${date}T00:00:00Z`);
+          const month = months.split(" ")[day.getUTCMonth()];
+          return `${names[day.getUTCDay()]} ${day.getUTCDate()} ${month} ${day.getUTCFullYear()}`;
+        }),
+      );
+      const corners = await page.getByRole("listitem").evaluateAll((items) =>
+        items.map((item) => {
+          const { x, y } = item.getBoundingClientRect();
+          return `${x} ${y}`;
+        }),
+      );
+      expect(new Set(corners).size).toBe(365);
+    });
+  });
+}
+
+test("@phase10 an unknown room type in the address leads to the first one", async ({
+  page,
+  website,
+}) => {
+  // docs/08, "Rules for all screens". For example an old bookmark.
+  await signIn(page, website);
+  await expect(page.locator("time")).toHaveCount(365);
+  const [first] = await fromServer<RoomType[]>(page, website, "/api/room-types");
+  for (const id of ["999999", "abc"]) {
+    await page.goto(`${website.address}/calendar?room_type=${id}`);
+    await expect(page.getByLabel("Room type")).toHaveValue(String(first?.id));
+    await expect(page.locator("time")).toHaveCount(365);
+  }
+});
+
+test("@phase10 after the session has ended, the manager comes back to the same room type", async ({
+  page,
+  website,
+}) => {
+  await signIn(page, website);
+  await expect(page.locator("time")).toHaveCount(365);
+  const chooser = page.getByLabel("Room type");
+  await page.context().clearCookies();
+  await chooser.selectOption({ index: 1 });
+  await page.getByLabel("Email").fill(accounts.manager.email);
+  await page.getByLabel("Password").fill(accounts.manager.password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.locator("time")).toHaveCount(365);
+  const [, second] = await fromServer<RoomType[]>(page, website, "/api/room-types");
+  await expect(chooser).toHaveValue(String(second?.id));
+});
+
+test("@phase10 a failure of the server is shown with its request id, and the list stays", async ({
+  page,
+  website,
+}) => {
+  // docs/10, "Errors"
+  const refusal = {
+    code: "unavailable",
+    message: "Something went wrong. Try again",
+    request_id: "0123456789ab",
+    fields: [],
+  };
+  const calendars = "**/api/room-types/*/calendar";
+  await page.route(calendars, (route) => route.fulfill({ status: 503, json: refusal }));
+  await signIn(page, website);
+  await expect(page.getByRole("alert")).toContainText("The calendar could not be loaded");
+  await expect(page.getByRole("alert")).toContainText("0123456789ab");
+  await expect(page.locator("[aria-busy=true]")).toHaveCount(0);
+  await page.unroute(calendars);
+
+  // The manager can also choose another room type, and goes on with the keyboard where they were.
+  const chooser = page.getByLabel("Room type");
+  await chooser.focus();
+  await chooser.selectOption({ index: 1 });
+  await expect(page.locator("time")).toHaveCount(365);
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(chooser).toBeFocused();
+});
+
+test("@phase10 the full name of the room type can be read", async ({ page, largeWebsite }) => {
+  // On a phone, a closed selection field cuts a name of 60 characters off.
+  await signIn(page, largeWebsite);
+  await expect(page.locator("time")).toHaveCount(365);
+  const roomTypes = await fromServer<RoomType[]>(page, largeWebsite, "/api/room-types");
+  const longest = roomTypes.find(({ name }) => name.length === 60);
+  if (!longest) throw new Error("the large sample data has no name of 60 characters");
+  await page.getByLabel("Room type").selectOption(String(longest.id));
+  const text = page.locator("p", { hasText: longest.name });
+  await expect(text).toBeVisible();
+  expect(await text.evaluate((p) => p.scrollWidth <= p.clientWidth)).toBe(true);
+});
+
+test("@phase10 an answer that the screen does not understand is not an empty page", async ({
+  page,
+  website,
+}) => {
+  // docs/08, "Rules for all screens". For example when a new version of the server has started, and
+  // a page of the old version is still open.
+  const calendars = "**/api/room-types/*/calendar";
+  await page.route(calendars, (route) => route.fulfill({ json: {} }));
+  await signIn(page, website);
+  await expect(page.getByText("Something went wrong. Try again")).toBeVisible();
+  await page.unroute(calendars);
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.locator("time")).toHaveCount(365);
+});
+
+test("@phase10 a late failure does not replace the calendar either", async ({ page, website }) => {
+  await signIn(page, website);
+  await expect(page.locator("time")).toHaveCount(365);
+  const [, second, third] = await fromServer<RoomType[]>(page, website, "/api/room-types");
+  let fail = () => {};
+  const failure = new Promise<void>((resolve) => {
+    fail = resolve;
+  });
+  const address = `**/api/room-types/${second?.id}/calendar`;
+  await page.route(address, async (route) => {
+    await failure;
+    await route.fulfill({ status: 502, body: "<h1>Bad gateway</h1>" });
+  });
+  const chooser = page.getByLabel("Room type");
+  await chooser.selectOption(String(second?.id));
+  await chooser.selectOption(String(third?.id));
+  await expect(page.locator("time")).toHaveCount(365);
+  const lateAnswer = page.waitForResponse(address);
+  fail();
+  await (await lateAnswer).finished();
+  await page.evaluate(() => new Promise((done) => setTimeout(done, 100)));
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(page.locator("time")).toHaveCount(365);
+});
+
+test("@phase10 'Try again' asks for new room types when another manager has signed in", async ({
+  page,
+  website,
+}) => {
+  // Both tabs of a browser have the same session. The first one still shows the old room types.
+  await signIn(page, website);
+  await expect(page.locator("time")).toHaveCount(365);
+  const other = await page.context().newPage();
+  await other.goto(website.address);
+  await other.getByRole("button", { name: "Sign out" }).click();
+  await other.getByLabel("Email").fill(accounts.managerWithoutRooms.email);
+  await other.getByLabel("Password").fill(accounts.managerWithoutRooms.password);
+  await other.getByRole("button", { name: "Sign in" }).click();
+  await expect(other.getByText("No room types yet")).toBeVisible();
+
+  await page.getByLabel("Room type").selectOption({ index: 1 });
+  await expect(page.getByRole("alert")).toContainText("The calendar could not be loaded");
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByText("No room types yet")).toBeVisible();
+  await expect(page.locator("[aria-busy=true]")).toHaveCount(0);
+});
+
+test("@phase10 every level has its own colour", async ({ page, website }) => {
+  // docs/08, "Rules for all screens": the level is a word, and it is also shown as a colour.
+  await signIn(page, website);
+  await expect(page.locator("time")).toHaveCount(365);
+  const pairs = await page.getByRole("listitem").evaluateAll((items) =>
+    items.map((item) => {
+      const level = item.textContent?.match(/Low|Medium|High/)?.[0];
+      return `${level} ${getComputedStyle(item).backgroundColor}`;
+    }),
+  );
+  const different = [...new Set(pairs)];
+  expect(different).toHaveLength(3);
+  expect(new Set(different.map((pair) => pair.replace(/^\w+ /, ""))).size).toBe(3);
+});

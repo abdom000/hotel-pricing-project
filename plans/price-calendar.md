@@ -131,12 +131,12 @@ The page is almost empty in this phase. It asks OP-17 who is signed in and shows
 
 ## Phase 10. The calendar in four states
 
-- [ ] SCR-2 in its four states, as in docs/08, without the parts that docs/12 leaves out
-- [ ] Normal: all 365 days for one room type, with the level as a word and the price on every day. They touch 13 calendar months. Another room type can be chosen, and a late answer never puts the prices of one room type under the name of another
-- [ ] Empty: "No room types yet", without a link
-- [ ] Loading: an empty calendar grid
-- [ ] Error: "The calendar could not be loaded", with "Try again", also when only the list of room types is missing
-- [ ] `make check` opens all four states in the three engines and at both widths. Nothing scrolls sideways, and nothing is cut off, also with a price of 1,000,000
+- [x] SCR-2 in its four states, as in docs/08, without the parts that docs/12 leaves out
+- [x] Normal: all 365 days for one room type, with the level as a word and the price on every day. They touch 13 calendar months. Another room type can be chosen, and a late answer never puts the prices of one room type under the name of another
+- [x] Empty: "No room types yet", without a link
+- [x] Loading: an empty calendar grid
+- [x] Error: "The calendar could not be loaded", with "Try again", also when only the list of room types is missing
+- [x] `make check` opens all four states in the three engines and at both widths. Nothing scrolls sideways, and nothing is cut off, also with a price of 1,000,000
 
 **Proof:** in the browser, the manager of the first hotel chooses another room type, and the prices change. The manager of the second hotel sees the empty state. With a slow connection, set in the browser's developer tools, the loading state appears. For the error state, leave the calendar open, stop the server and choose another room type. Start the server and press "Try again": the calendar comes back. Then sign out in a second tab and choose another room type in the first one: the sign-in opens.
 

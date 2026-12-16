@@ -4,6 +4,8 @@
 import type { components, operations } from "../../generated/server";
 
 export type Role = components["schemas"]["SessionRole"]["role"];
+export type RoomType = components["schemas"]["RoomTypeAnswer"];
+export type CalendarDay = components["schemas"]["CalendarDay"];
 type Refusal = components["schemas"]["Refusal"];
 
 type BodyOf<Name extends keyof operations> = operations[Name] extends {
@@ -33,6 +35,9 @@ export function isRefused(error: unknown, code: Refusal["code"]): boolean {
 export const getSession = () => ask<"get_session">("GET", "/api/session");
 export const signIn = (body: BodyOf<"sign_in">) => ask<"sign_in">("POST", "/api/session", body);
 export const signOut = () => ask<"sign_out">("DELETE", "/api/session");
+export const listRoomTypes = () => ask<"list_room_types">("GET", "/api/room-types");
+export const getCalendar = (roomTypeId: number) =>
+  ask<"get_calendar">("GET", `/api/room-types/${roomTypeId}/calendar`);
 
 /** Fails with a RefusedError, or with any other error when no answer of our server arrives. */
 async function ask<Name extends keyof operations>(
