@@ -61,3 +61,12 @@ def test_a_higher_level_never_gives_a_lower_price():
     for base in range(1, 20_000, 7):
         low, medium, high = (recommended_price(base, 1_000_000, level) for level in LEVELS)
         assert low <= medium <= high, base
+
+
+def test_the_exact_percentages():
+    """With small prices, the rounding would hide one percent more or less."""
+    assert [recommended_price(100_000, 1_000_000, level) for level in LEVELS] == [
+        100_000,
+        117_000,
+        133_000,
+    ]

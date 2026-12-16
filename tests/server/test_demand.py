@@ -5,7 +5,7 @@ from datetime import date
 import pytest
 from sqlalchemy.orm import Session
 
-from hotel_pricing.demand import scores
+from hotel_pricing.demand import level_of, scores
 from support import add, new_database
 
 pytestmark = pytest.mark.phase(3)
@@ -139,3 +139,14 @@ def test_nfr_5_the_same_data_gives_the_same_score(tmp_path):
     assert score_of(forwards, *stored) == score_of(backwards, *reversed(stored)) == (95, "high")
     with Session(new_database(tmp_path)) as database:
         assert scores(database, DAY, DAY) == scores(database, DAY, DAY)
+
+
+@pytest.mark.parametrize(
+    ("score", "level"),
+    [(0, "low"), (29, "low"), (30, "medium"), (59, "medium"), (60, "high"), (100, "high")],
+)
+def test_the_borders_of_the_levels(score, level):
+    """The table in docs/06, "Recommended price". With the points of today, no day scores 29 or 59,
+    but the points are starting values and may change.
+    """
+    assert level_of(score) == level

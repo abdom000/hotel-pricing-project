@@ -50,9 +50,9 @@ All ten tables are created now, although this slice uses seven. After the first 
 
 ## Phase 3. Every day gets the right score and price
 
-- [ ] Demand adds the points of the season, the holidays and the confirmed events of a day, up to 100
-- [ ] Pricing turns the level into a price, with the rounding and both limits of docs/06
-- [ ] "Today" is the date in Kazan, also when the clock of the server still shows the day before
+- [x] Demand adds the points of the season, the holidays and the confirmed events of a day, up to 100
+- [x] Pricing turns the level into a price, with the rounding and both limits of docs/06
+- [x] "Today" is the date in Kazan, also when the clock of the server still shows the day before
 
 **Proof:** `make check PHASE=3` shows the exact numbers of FR-8, FR-9 and FR-10. It also tries the edges: 30 points are Medium and 60 are High, 5,850 becomes 5,900, a price on a Low day is not rounded, a price never falls below the base price, and the last day of an event counts but the next one does not. Break the points of one factor and then the rounding: the test of that rule fails both times.
 
