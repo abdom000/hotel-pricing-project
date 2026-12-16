@@ -73,3 +73,11 @@ Commit `a5f527f`, 2026-12-16
 - **Asked for:** the same message as for phase 8.
 - **Produced:** the sign-in screen, the menu, and the decision which screen an address shows to whom. `make check PHASE=9` passed with 522 tests of the server and 126 in the three browser engines. The proof of the plan was also done by hand in a browser, with a wrong password, both roles and a stopped server.
 - **Changed, rejected or rolled back:** nothing was rolled back, and no existing test was changed. Seven new tests came first, for rules of docs/08 and docs/10 that had none: for example the message next to a wrong field, and the button Back after signing out. Reading docs/10 again showed that a failed start did not give the request id, so this was corrected. All 36 planted mistakes were noticed, one of them only after a test became stricter.
+
+## Phase 10. The calendar in four states
+
+Commit `5cbee0d`, 2026-12-16
+
+- **Asked for:** the same message as for phase 8.
+- **Produced:** the calendar with its normal, empty, loading and error state, and a general message for failures that nobody expected. `make check PHASE=10` passed with 522 tests of the server and 240 in the three browser engines. With the large sample the calendar appears in less than 0.1 seconds on this computer. The proof of the plan was also done by hand in a browser.
+- **Changed, rejected or rolled back:** nothing was rolled back, and no existing test was changed. Ten new tests were added, for example that every day stands under its weekday also when the browser is in another time zone. docs/08 now says that the address of the calendar contains the chosen room type. 1,000,000 fits into a day on a phone only with very small text, so the size of the text follows the longest price. All 41 planted mistakes were noticed, one of them only after a test became stricter.
