@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from datetime import UTC, datetime
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -11,6 +12,7 @@ from starlette.responses import Response
 from hotel_pricing.database import open_database
 from hotel_pricing.log import LogEveryRequest
 from hotel_pricing.operations import operations
+from hotel_pricing.pages import pages
 from hotel_pricing.refusals import RefusedError, WrongField, refuse
 from hotel_pricing.settings import Settings
 
@@ -26,7 +28,12 @@ def current_time() -> datetime:
     return datetime.now(UTC)
 
 
-def create_app(settings: Settings, now: Callable[[], datetime] = current_time) -> FastAPI:
+def create_app(
+    settings: Settings,
+    now: Callable[[], datetime] = current_time,
+    screens: Path | None = None,
+) -> FastAPI:
+    """Without a folder with screens, the server has only its operations."""
     # FastAPI's own pages would show every operation to everyone (docs/10, "Rules"). And it must not
     # send "/health/" on to "/health", because only the addresses of docs/11 exist.
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, redirect_slashes=False)
@@ -34,6 +41,8 @@ def create_app(settings: Settings, now: Callable[[], datetime] = current_time) -
     app.state.public_address = settings.public_address
     app.state.now = now
     app.include_router(operations)
+    if screens:
+        app.include_router(pages(screens))
     app.exception_handler(RefusedError)(refused)
     app.exception_handler(RequestValidationError)(wrong_values)
     app.exception_handler(HTTPException)(refused_by_fastapi)

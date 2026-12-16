@@ -13,11 +13,16 @@ from hotel_pricing.access import Role, User
 from hotel_pricing.clock import kazan_date
 from hotel_pricing.guard import GuardedOperation
 from hotel_pricing.pricing import CalendarDay
-from hotel_pricing.refusals import RefusedError
+from hotel_pricing.refusals import Refusal, RefusedError
 
 COOKIE = "__Host-session"  # ADR-013
 
-operations = APIRouter(route_class=GuardedOperation)
+operations = APIRouter(
+    route_class=GuardedOperation,
+    # For the types of the screens (description.py): the names of docs/11, and how a refusal looks.
+    generate_unique_id_function=lambda route: route.name,
+    responses={"default": {"model": Refusal}},
+)
 
 
 def open_session(request: Request) -> Iterator[Session]:

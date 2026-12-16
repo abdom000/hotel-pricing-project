@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Hotel pricing</title>
+  <rect width="32" height="32" rx="7" fill="#1757ac" />
+  <path d="M9 8h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z" fill="#ffffff" />
+  <path d="M11 5v5M21 5v5" stroke="#ffffff" stroke-width="2.5" />
+  <path d="M7 13h18" stroke="#1757ac" stroke-width="1.5" />
+  <path d="M10 16h3v3h-3zM19 16h3v3h-3zM10 21h3v3h-3zM14.5 21h3v3h-3z" fill="#9dc8f7" />
+  <path d="M14.5 16h3v3h-3z" fill="#1757ac" />
+</svg>

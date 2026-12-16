@@ -105,11 +105,11 @@ All ten tables are created now, although this slice uses seven. After the first 
 
 ## Phase 8. The server delivers the screens
 
-- [ ] The server delivers the built screens (docs/09, "Two applications"). Every address of a screen can be reloaded, and an unknown address under `/api` is still refused
-- [ ] After a new deployment, no browser keeps showing the old page
-- [ ] Another website that tries to show the page inside its own gets nothing, in all three engines (ADR-013)
-- [ ] `make check` creates the types of the server's answers from the server itself (ADR-010)
-- [ ] `make check` opens the page in the engines of Chrome, Safari and Firefox, at 360 and at 1280 pixels. The tests use HTTPS, as the real website does
+- [x] The server delivers the built screens (docs/09, "Two applications"). Every address of a screen can be reloaded, and an unknown address under `/api` is still refused
+- [x] After a new deployment, no browser keeps showing the old page
+- [x] Another website that tries to show the page inside its own gets nothing, in all three engines (ADR-013)
+- [x] `make check` creates the types of the server's answers from the server itself (ADR-010)
+- [x] `make check` opens the page in the engines of Chrome, Safari and Firefox, at 360 and at 1280 pixels. The tests use HTTPS, as the real website does
 
 The page is almost empty in this phase. It asks OP-17 who is signed in and shows only the name of the application.
 

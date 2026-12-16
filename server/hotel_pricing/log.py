@@ -27,18 +27,18 @@ class LogEveryRequest:
             await self.app(scope, receive, send)
             return
         start = time.perf_counter()
-        # What happens inside the application changes the role and the result.
+        # What happens inside the application changes these values.
         state = scope.setdefault("state", {})
-        state.update(request_id=secrets.token_hex(6), role="none", result="ok")
+        state.update(request_id=secrets.token_hex(6), operation="unknown", role="none", result="ok")
         failure = {}
         try:
             await self.app(scope, receive, send)
         except Exception as error:
             failure = describe(error)
             await refuse(scope, "unavailable")(scope, receive, send)
-        operation = scope.get("route")
+        route = scope.get("route")
         line = {
-            "operation": operation.name if operation else "unknown",
+            "operation": route.name if route else state["operation"],
             "role": state["role"],
             "result": state["result"],
             "duration_ms": round((time.perf_counter() - start) * 1000, 1),

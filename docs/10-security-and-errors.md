@@ -21,6 +21,7 @@ A manager sees confirmed events only as factors on the day screen and by name in
 - **Other websites:** a request that changes something must name our own address in its `Origin` header. Otherwise the server refuses with "not allowed" (ADR-011). No other website can show our pages inside its own (ADR-013).
 - **Announcement text is not trusted.** It may contain mistakes or instructions aimed at the AI. The answer of YandexGPT is used only if it has the expected fields. Then it goes through the checks of FR-5, and an administrator must confirm it. The text is always shown as plain text.
 - **FastAPI's own pages** (`/docs`, `/redoc` and `/openapi.json`) are switched off. They would be open to everyone, and FR-1 allows only sign-in and the health check without a session.
+- **The files of the screens** are open to everyone, because nobody could sign in without them. They contain no data. Everything that a screen shows comes from an operation.
 - **Passwords** are stored only as an Argon2 hash (ADR-011). The setup files contain no passwords, only the names of the environment variables that hold them. The setup command refuses a password that is missing, too short or too long, and names its variable.
 - **Keys** are read only from environment variables. The file `.env` is never committed. `.env.example` lists the names without real values.
 - **Logs** never contain the values of a request or of a database row, also not inside the text of an error (NFR-6).

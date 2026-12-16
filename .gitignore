@@ -13,6 +13,7 @@ node_modules/
 .browsers/
 
 # Generated files
+generated/
 __pycache__/
 .mypy_cache/
 .pytest_cache/

@@ -23,7 +23,7 @@ Then run these commands, one after the other:
 | `make migrate` | Creates the database. After an update of the project it brings the tables up to date, and it never removes data |
 | `make setup` | Loads the hotels, accounts, public holidays and seasons from the files in `data/`. Run it again after every change of these files |
 | `make sample` | Adds invented room types and events to the first hotel, for trying the website. `make sample SIZE=large` adds many more |
-| `make serve` | Starts the server. Press Ctrl+C to stop it. It has no pages yet, because the first one comes in phase 8 of [the plan](plans/price-calendar.md). http://localhost:8000/health answers `ok` when the server can read its database |
+| `make serve` | Builds the screens and starts the server. Open http://localhost:8000 in Chrome or Firefox. Safari cannot sign in there, because it refuses the cookie without HTTPS. Press Ctrl+C to stop the server |
 
 The hotels and accounts in `data/` are invented. The seasons and the impact of every holiday are example values ([docs/open-questions.md](docs/open-questions.md)).
 
@@ -38,7 +38,7 @@ make check
 | Part | What it checks | Tools |
 |---|---|---|
 | `make style` | The code follows one style and has no common mistakes | Ruff, Biome |
-| `make types` | Every value has the type that the code expects | mypy, TypeScript |
+| `make types` | Every value has the type that the code expects. The types of the server's answers are made from the server itself | mypy, openapi-typescript, TypeScript |
 | `make build` | The screens can be built | Vite |
 | `make test-server` | The tests in `tests/server` | pytest |
 | `make test-screens` | The tests in `tests/screens`, in the engines of Chrome, Safari and Firefox | Playwright |

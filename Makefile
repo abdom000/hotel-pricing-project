@@ -17,7 +17,7 @@ help:
 	@echo "make migrate         create the database, or bring its tables up to date"
 	@echo "make setup           load the hotels, accounts, holidays and seasons in data/"
 	@echo "make sample          add invented room types and events (SIZE=large: many of them)"
-	@echo "make serve           start the server"
+	@echo "make serve           build the screens and start the server"
 	@echo "make check           build the project and run every check and every test"
 	@echo "make check PHASE=1   the same, with only the tests of phase 1 and of earlier phases"
 	@echo "make format          rewrite the code in the agreed style"
@@ -42,6 +42,9 @@ SIZE := small
 migrate setup serve:
 	$(SERVER) $@
 
+# The server delivers the built screens (docs/09, "Two applications").
+serve test-server test-screens: build
+
 sample:
 	$(SERVER) sample $(SIZE)
 
@@ -58,8 +61,12 @@ style:
 	$(PYTHON) -m ruff format --quiet --check server tests
 	$(NPX) biome check
 
+# The types of the server's answers are always made from the server itself (ADR-010).
 types:
 	$(PYTHON) -m mypy
+	mkdir -p generated
+	$(PYTHON) -m hotel_pricing.description > generated/server.json
+	$(NPX) openapi-typescript generated/server.json --output generated/server.ts
 	$(NPX) tsc
 
 build:
@@ -68,5 +75,5 @@ build:
 test-server:
 	$(PYTHON) -m pytest $(if $(PHASE),--phase=$(PHASE))
 
-test-screens: build
+test-screens:
 	$(NPX) playwright test --pass-with-no-tests

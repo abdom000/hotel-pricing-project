@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from hotel_pricing.app import create_app
 from hotel_pricing.clock import kazan_date
 from hotel_pricing.database import NotReadyError, check_tables, open_database, update_tables
+from hotel_pricing.pages import BUILT_SCREENS
 from hotel_pricing.sample import Size, add_sample
 from hotel_pricing.settings import WrongSettingsError, read_settings
 from hotel_pricing.setup import WrongFilesError, load_files
@@ -34,8 +35,10 @@ def main(arguments: list[str]) -> int:
     try:
         settings = read_settings(os.environ)
         if chosen.command == "serve":
+            if not (BUILT_SCREENS / "index.html").is_file():
+                raise NotReadyError("The screens are not built yet. Run make build first.")
+            app = create_app(settings, screens=BUILT_SCREENS)
             # The server writes its own log (log.py). The one of uvicorn would contain addresses.
-            app = create_app(settings)
             uvicorn.run(
                 app,
                 host=chosen.host,

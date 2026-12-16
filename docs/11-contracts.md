@@ -64,7 +64,7 @@ Every refusal has the same form: `code`, `message`, `request_id`, and `fields`, 
 | `invalid_input` | 422 |
 | `unavailable` | 503 |
 
-An address that is not in this table is refused with `not_found`. So is an id that is not a number, such as `abc`. Every operation can also be refused with `unavailable`, when something fails that nobody expected (docs/10, "Errors").
+An address under `/api` that is not in this table is refused with `not_found`. So is an id that is not a number, such as `abc`. All other addresses belong to the screens: whoever opens one in a browser gets the page, and the page says when the address does not exist (docs/08, "Rules for all screens"). Every operation can also be refused with `unavailable`, when something fails that nobody expected (docs/10, "Errors").
 
 ## Answers
 
@@ -110,7 +110,7 @@ The developer runs them on the server, as `python -m hotel_pricing <command>`.
 | `migrate` | Creates the tables, or brings them up to date. Running it again changes nothing |
 | `setup` | Loads the setup files from the folder `data` (FR-16). `--data` names another folder |
 | `sample small`, `sample large` | Adds invented room types and events to the first hotel, for trying the website. It does nothing when the database already has room types or events |
-| `serve` | Starts the server. `--host` and `--port` change where it listens |
+| `serve` | Starts the server. `--host` and `--port` change where it listens. It does not start when the screens are not built yet |
 
 All commands need two settings. A command that misses one, or finds a wrong one, names it and stops (NFR-3).
 
