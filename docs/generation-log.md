@@ -41,3 +41,11 @@ Commit `5bb31b8`, 2026-12-16
 - **Asked for:** "نعم، أضفهما" (yes, add both), my answer to the question about two more protections for the sign-in. They became ADR-013 before any code was written.
 - **Produced:** signing in, signing out and the role of the user, with the cookie of ADR-011 and ADR-013. Every operation checks the Origin header and the size of a request before it reads it. `make check PHASE=5` passed with 443 tests.
 - **Changed, rejected or rolled back:** nothing was rolled back, and no existing test was changed. The first version passed all tests, but an experiment with many people at once broke it: 17 of 20 simultaneous sign-outs failed because the database was locked, and with 150 people the server stopped answering. Now the operations take turns with the database, and two new tests check it. The size limit that FastAPI offers was rejected, because its refusal does not have the form of docs/11. 50 mistakes were planted. One was not noticed at first, so a test was added.
+
+## Phase 6. The server gives the calendar
+
+Commit `e990552`, 2026-12-16
+
+- **Asked for:** "okay lets contunue the tasks" and the answer of phase 5. I was told at the start that phases 5 to 7 would be built.
+- **Produced:** the list of room types and the calendar of one room type. `make check PHASE=6` passed with 464 tests. With the large sample data a calendar takes 6 milliseconds, and 100 at the same moment take less than a second.
+- **Changed, rejected or rolled back:** nothing was rolled back, and no existing test was changed. The checks of the role and of the hotel were planned for phase 7. They were written here together with the two operations, because otherwise this commit would show every calendar to every user. The order "Ё counts as Е" needed our own rule, because SQLite sorts only Latin letters. All 19 planted mistakes were noticed. A new test compares the fields of the answers with docs/11.
