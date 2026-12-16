@@ -17,3 +17,11 @@ Commit `b3f1904`, 2026-12-16
 - **Asked for:** "okay lets contunue the tasks", with the rules of AGENTS.md and the plan. I was told which files would change before the work began.
 - **Produced:** the four files in `data/`, the commands `setup` and `sample`, and the first classes of the four modules of docs/09. `make check PHASE=2` passed with 329 tests.
 - **Changed, rejected or rolled back:** nothing was rolled back, and no existing test was changed. The date in Kazan was planned for phase 3, but the warning about a year without data needs it already. 10 of 60 planted mistakes were not noticed at first, mostly rules that are too strict, so new tests were added and all 60 are noticed now. The days of the Tatarstan holidays were not guessed. They are a new open question.
+
+## Phase 3. Every day gets the right score and price
+
+Commit `2413a42`, 2026-12-16
+
+- **Asked for:** the same message as for phase 2.
+- **Produced:** the score and the level of a day in Demand, the confirmed events in Events, and the recommended price in Pricing. `make check PHASE=3` passed with 372 tests. A whole year with 300 events takes 7 milliseconds.
+- **Changed, rejected or rolled back:** nothing was rolled back, and no existing test was changed. 3 of 40 planted mistakes were not noticed at first. One was a real gap, because the rounding hid 34% instead of 33%. New tests were added, and all 40 are noticed now.
