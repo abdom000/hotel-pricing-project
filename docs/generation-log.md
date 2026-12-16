@@ -33,3 +33,11 @@ Commit `1e30f72`, 2026-12-16
 - **Asked for:** the same message as for phase 2.
 - **Produced:** the health check, one form for every refusal, and one log line for every request, also when something fails that nobody expected. `make check PHASE=4` passed with 390 tests.
 - **Changed, rejected or rolled back:** nothing was rolled back, and no existing test was changed. FastAPI usually sends the answer before the database stores the changes, so a change that cannot be stored would look like a success. This order was turned around, and a new test checks it. The log names only the kind and the place of an error, because the text of many errors repeats what a user has typed. One planted mistake was not noticed. It made no real difference, but it showed that no test covered an operation that fails halfway, so a new test was added.
+
+## Phase 5. A user can sign in and out
+
+Commit `5bb31b8`, 2026-12-16
+
+- **Asked for:** "نعم، أضفهما" (yes, add both), my answer to the question about two more protections for the sign-in. They became ADR-013 before any code was written.
+- **Produced:** signing in, signing out and the role of the user, with the cookie of ADR-011 and ADR-013. Every operation checks the Origin header and the size of a request before it reads it. `make check PHASE=5` passed with 443 tests.
+- **Changed, rejected or rolled back:** nothing was rolled back, and no existing test was changed. The first version passed all tests, but an experiment with many people at once broke it: 17 of 20 simultaneous sign-outs failed because the database was locked, and with 150 people the server stopped answering. Now the operations take turns with the database, and two new tests check it. The size limit that FastAPI offers was rejected, because its refusal does not have the form of docs/11. 50 mistakes were planted. One was not noticed at first, so a test was added.
