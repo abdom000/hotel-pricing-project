@@ -65,3 +65,11 @@ Commit `dfa2f87`, 2026-12-16
 - **Asked for:** "نعم، ابنِهما" (yes, build them), my answer to the question whether the sign-in screen and the calendar screen should be built now. This covers phases 8 to 10. I was told which files would change before the work began.
 - **Produced:** the server delivers the built page at every address outside `/api`, and `make types` makes the types of its answers from the server itself. `make check PHASE=8` passed with 522 tests of the server and 24 in the three browser engines.
 - **Changed, rejected or rolled back:** nothing was rolled back, and no existing test was changed. FastAPI would also show the page for an unknown address under `/api` when a person opens it. docs/11 did not say what happens there, so now it does, and such an address is always refused. An icon was added, because without one every visit left a "not found" in the log. All 23 planted mistakes were noticed. One of them was the proof of the plan: with another name for the field `role` on the server, the type check of the screens fails.
+
+## Phase 9. The sign-in screen
+
+Commit `a5f527f`, 2026-12-16
+
+- **Asked for:** the same message as for phase 8.
+- **Produced:** the sign-in screen, the menu, and the decision which screen an address shows to whom. `make check PHASE=9` passed with 522 tests of the server and 126 in the three browser engines. The proof of the plan was also done by hand in a browser, with a wrong password, both roles and a stopped server.
+- **Changed, rejected or rolled back:** nothing was rolled back, and no existing test was changed. Seven new tests came first, for rules of docs/08 and docs/10 that had none: for example the message next to a wrong field, and the button Back after signing out. Reading docs/10 again showed that a failed start did not give the request id, so this was corrected. All 36 planted mistakes were noticed, one of them only after a test became stricter.
