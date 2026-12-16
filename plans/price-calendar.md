@@ -14,10 +14,10 @@ Existing tests are never changed to make a phase pass (docs/12, "Boundaries").
 
 ## Before phase 1 (Lesson 6)
 
-- [ ] `.gitignore` keeps `.env`, database files and generated files out of the repository
-- [ ] `make check` runs the build, the type checks, the style checks and all tests. It fails if one of them fails, and it shows all problems in one run. `README.md` describes it under "Checks"
-- [ ] `make check` searches all files and the whole history for keys, passwords and the values in `.env`
-- [ ] Every requirement of the slice has a failing test, listed in `tests/TRACEABILITY.md`
+- [x] `.gitignore` keeps `.env`, database files and generated files out of the repository
+- [x] `make check` runs the build, the type checks, the style checks and all tests. It fails if one of them fails, and it shows all problems in one run. `README.md` describes it under "Checks"
+- [x] `make check` searches all files and the whole history for keys, passwords and the values in `.env`
+- [x] Every requirement of the slice has a failing test, listed in `tests/TRACEABILITY.md`
 
 **Covers:** NFR-3
 
