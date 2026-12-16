@@ -57,3 +57,11 @@ Commit `d1a51c9`, 2026-12-16
 - **Asked for:** the same messages as for phase 6.
 - **Produced:** the proof that every operation checks the session, the role and the hotel. The checks themselves were already written in phases 5 and 6, so this phase added mostly tests. `make check PHASE=7` passed with 484 tests.
 - **Changed, rejected or rolled back:** nothing was rolled back, and no existing test was changed. The proof found a hole in phase 5: in Chrome and Firefox, a website next to ours could still put its own cookie in the place of ours. It only had to begin the name with an invisible space, which a library function of the server removes. The first experiment had missed this, because it sent the space in a wrong form. Now the server compares the whole name itself, and a new test checks it. All 32 planted mistakes were noticed.
+
+## Phase 8. The server delivers the screens
+
+Commit `dfa2f87`, 2026-12-16
+
+- **Asked for:** "نعم، ابنِهما" (yes, build them), my answer to the question whether the sign-in screen and the calendar screen should be built now. This covers phases 8 to 10. I was told which files would change before the work began.
+- **Produced:** the server delivers the built page at every address outside `/api`, and `make types` makes the types of its answers from the server itself. `make check PHASE=8` passed with 522 tests of the server and 24 in the three browser engines.
+- **Changed, rejected or rolled back:** nothing was rolled back, and no existing test was changed. FastAPI would also show the page for an unknown address under `/api` when a person opens it. docs/11 did not say what happens there, so now it does, and such an address is always refused. An icon was added, because without one every visit left a "not found" in the log. All 23 planted mistakes were noticed. One of them was the proof of the plan: with another name for the field `role` on the server, the type check of the screens fails.
