@@ -11,6 +11,16 @@ case "$SAMPLE_DATA" in
         ;;
 esac
 
+# The next deployment deletes every file outside of /data (ADR-012). When the setting is missing, the
+# next command names it.
+case "$DATABASE_PATH" in
+    "" | /data/*) ;;
+    *)
+        echo "DATABASE_PATH must name a file in /data. It is \"$DATABASE_PATH\"." >&2
+        exit 1
+        ;;
+esac
+
 python -m hotel_pricing migrate
 python -m hotel_pricing setup
 if [ -n "$SAMPLE_DATA" ]; then

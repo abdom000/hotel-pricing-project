@@ -90,6 +90,14 @@ def test_a_wrong_size_of_the_sample_data_is_named(tmp_path, recorder, size):
     assert "SAMPLE_DATA" in message
 
 
+@pytest.mark.parametrize("path", ["/app/hotel.db", "/database/hotel.db", "/data", "hotel.db"])
+def test_a_database_outside_of_data_is_refused(tmp_path, recorder, path):
+    """ADR-014. Everything would work until the next deployment, and then all data would be gone."""
+    code, message, started = start(tmp_path, recorder, DATABASE_PATH=path)
+    assert (code != 0, started) == (True, [])
+    assert "DATABASE_PATH" in message
+
+
 def docker(*arguments, seconds=None):
     """Run one command of Docker. Return everything that it prints."""
     result = subprocess.run(

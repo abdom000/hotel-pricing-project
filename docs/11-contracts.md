@@ -123,7 +123,7 @@ All commands need two settings. A command that misses one, or finds a wrong one,
 
 ### The container
 
-The website is published as one container (ADR-012). At every start it runs `migrate`, `setup` and `serve`, one after the other. When one of them fails, the container stops, and its log names the reason. The server listens on port 8000. `DATABASE_PATH` has to name a file in the folder `/data`, which comes from outside the container. Without this folder it does not start. It does not notice a path outside of `/data`, and then the next deployment deletes the database (ADR-012).
+The website is published as one container (ADR-012). At every start it runs `migrate`, `setup` and `serve`, one after the other. When one of them fails, the container stops, and its log names the reason. The server listens on port 8000. `DATABASE_PATH` has to name a file in the folder `/data`, which comes from outside the container. With another path, or without this folder, it does not start. Otherwise the next deployment would delete the database (ADR-012, ADR-014).
 
 One more setting exists only for the container:
 
