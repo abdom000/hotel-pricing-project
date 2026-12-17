@@ -34,7 +34,7 @@ A manager sees confirmed events only as factors on the day screen and by name in
 | No session | `not_signed_in` | The sign-in screen | Refuses |
 | Wrong role, or a change that starts on another website | `not_allowed` | "You are not allowed to do this" | Refuses, changes nothing |
 | Unknown id, or an id that belongs to someone else | `not_found` | "Not found" | Refuses, changes nothing |
-| Wrong or missing value | `invalid_input` | A message that names the field. The typed values stay | Saves nothing |
+| Wrong or missing value | `invalid_input` | A message that names the field. The typed values stay. A request that is not JSON has no field to name | Saves nothing |
 | The action does not fit the current state, or a duplicate | `conflict` | A message that says why | Saves nothing |
 | YandexGPT is slow, unavailable or returns something unusable | none | A draft with empty fields | Logs the failure without the announcement text |
 | The database is unavailable, or something else fails that nobody expected | `unavailable` | "Something went wrong. Try again", with the request id | Logs the failure with the same request id. When our tables cannot be read, the health check fails too. A running server keeps the file open, so it does not notice that somebody has deleted it |
