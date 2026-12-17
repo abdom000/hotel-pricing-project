@@ -144,3 +144,4 @@ Commit `17ac311`, 2026-12-17
 | 6 | The log repeats only the text of errors that SQLite itself has written (`log.py`) |
 | 16 | Git also ignores copies such as `.env.local` and `hotel.db.bak` (`.gitignore`) |
 | 4 | docs/10: an account that is removed from `accounts.csv` still works, and how to close it |
+| 9 | docs/10: a neighbour under the shared address can sign a visitor out or lock them out |

@@ -47,4 +47,5 @@ When docs/08 gives a screen its own words for a failure, such as "The calendar c
 - The number of sign-in attempts is not limited. For this reason passwords have at least 12 characters (docs/11, "Limits"). Many attempts at once make all other sign-ins wait.
 - A forgotten password can be changed only by the developer.
 - An account that is removed from `accounts.csv` still works, because the setup command never removes one (docs/06, "Deleting"). To close an account, the developer keeps its line, gives its variable a new random password and runs the setup command. This also ends its sessions.
+- Another website under the shared address of Amvera can sign a visitor out, or lock them out until they delete their cookies. It needs only many cookies of its own, and it can read nothing. Only an address of our own would prevent this (ADR-013, option C).
 - Inside its container the server has all rights (the user `root`), because Amvera's documentation does not say whether another user may write into `/data`.
