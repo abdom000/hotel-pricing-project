@@ -129,3 +129,14 @@ Commit `17ac311`, 2026-12-17
 | 24 | description error | docs/11: the commands need `PYTHONPATH=server` |
 | 25 | description error | docs/11: `DATABASE_PATH` has to be inside `/data`, and the container does not notice another path |
 | 26 | description error | tests/TRACEABILITY.md: the parts that no test checks |
+
+## Lesson 9. The audit
+
+2026-12-17. [audit-report.md](audit-report.md) explains every finding.
+
+- **Asked for:** "come on finish everything !!", after I had been told that the audit comes after the comparison of Lesson 8.
+- **Produced:** the report of a second agent that had not written the code: where every permission is checked, 16 findings, and 18 things that no document mentions.
+- **Corrected:** one commit for every finding in the table. No existing test was changed. Four findings need my permission, because AGENTS.md reserves them for me.
+
+| Finding | What was corrected |
+|---|---|
