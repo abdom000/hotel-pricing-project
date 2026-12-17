@@ -127,3 +127,4 @@ Commit `17ac311`, 2026-12-17
 | 18, 19 | description error | docs/08: the sign-in has no address of its own, and it opens at the next request after the session has ended |
 | 22 | description error | README, docs/11: the sample events belong to the city, not to the first hotel |
 | 24 | description error | docs/11: the commands need `PYTHONPATH=server` |
+| 25 | description error | docs/11: `DATABASE_PATH` has to be inside `/data`, and the container does not notice another path |
