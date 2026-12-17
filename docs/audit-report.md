@@ -1,6 +1,6 @@
 # Audit report of the price calendar
 
-Lesson 9. On 2026-12-17, an agent that had not written the code searched for missing permission checks, for things that nobody asked for, and for secrets. It worked on a copy of commit `e0bdcfd`. Line numbers belong to this commit. Findings 2, 3, 6, 9 and 12 were repeated before anything was corrected.
+Lesson 9. On 2026-12-17, an agent that had not written the code searched for missing permission checks, for things that nobody asked for, and for secrets. It worked on a copy of commit `e0bdcfd`. Line numbers belong to this commit. Findings 1, 2, 3, 6, 9 and 12 were repeated with other programs before anything about them was changed.
 
 ## Judgement
 
@@ -42,7 +42,7 @@ AGENTS.md reserves these changes for me. All four were tried in a copy of the pr
 
 | No. | Finding | Proposal |
 |---|---|---|
-| 1 | About 150 sign-ins at once, each with 100,000 bytes, fill almost 500 MB of memory, without an account. The container has 500 MB. docs/10 promises that this cannot happen | A smaller limit only for the sign-in: 5,000 bytes. The longest correct one has about 4,600. One existing test changes, because it sends a sign-in of 100,000 bytes |
+| 1 | About 150 sign-ins at once, each with 100,000 bytes, fill almost 500 MB of memory, without an account. The container has 500 MB. docs/10 promises that this cannot happen. In the container with the limits of Amvera, the website kept running, but nobody could sign in for more than two minutes | A smaller limit only for the sign-in: 5,000 bytes. The longest correct one has about 4,600. In the same container, all 150 were then refused at once, and the memory stayed at 72 MB. One existing test changes, because it sends a sign-in of 100,000 bytes |
 | 3 | When the password changes while somebody signs in with the old one, this session survives (12 of 12 tries). docs/10 promises that all sessions end | The sign-in reads the stored hash once more, together with starting the session |
 | 5 | After signing out, the browser still has the last prices in its cache | `Cache-Control: no-store` for every operation |
 | 12 | The container starts with a database outside `/data`, and the next deployment deletes it | `start.sh` refuses such a path |
