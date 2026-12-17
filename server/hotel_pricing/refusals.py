@@ -27,6 +27,11 @@ ANSWERS: dict[Code, tuple[int, str]] = {
 }
 
 
+# For every answer of an operation too (guard.py). Otherwise the last prices would still be in the
+# cache of the browser after signing out (ADR-014).
+NOT_KEPT = {"Cache-Control": "no-store"}
+
+
 class RefusedError(Exception):
     """An operation raises this to refuse. Everything that it has already changed is undone."""
 
@@ -55,4 +60,4 @@ def refuse(scope: Scope, code: Code, fields: Iterable[WrongField] = ()) -> JSONR
     refusal = Refusal(
         code=code, message=message, request_id=state["request_id"], fields=list(fields)
     )
-    return JSONResponse(refusal.model_dump(), status)
+    return JSONResponse(refusal.model_dump(), status, NOT_KEPT)

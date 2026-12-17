@@ -8,7 +8,7 @@ from fastapi.routing import APIRoute
 from starlette.exceptions import HTTPException
 from starlette.types import Receive, Scope
 
-from hotel_pricing.refusals import RefusedError
+from hotel_pricing.refusals import NOT_KEPT, RefusedError
 
 LARGEST_REQUEST, LARGEST_SIGN_IN = 100_000, 5_000  # bytes (docs/11, "Limits")
 
@@ -29,7 +29,9 @@ class GuardedOperation(APIRoute):
                 raise RefusedError("not_allowed")
             if int(request.headers.get("Content-Length", 0)) > limit:
                 raise RefusedError("invalid_input")
-            return await handle(LimitedRequest(request.scope, request.receive, limit))
+            answer = await handle(LimitedRequest(request.scope, request.receive, limit))
+            answer.headers.update(NOT_KEPT)
+            return answer
 
         return check_first
 

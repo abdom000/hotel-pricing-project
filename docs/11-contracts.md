@@ -68,7 +68,7 @@ An address under `/api` that is not in this table is refused with `not_found`. S
 
 ## Answers
 
-The answers are JSON. Every answer, also a refusal, has the header `Content-Security-Policy: frame-ancestors 'none'` (ADR-013). Only a request that is not correct HTTP gets another answer, a plain text with status 400, because it never reaches our code. No browser sends such a request. This table grows with every slice (docs/12). The operations that are missing here are not built yet.
+The answers are JSON. Every answer, also a refusal, has the header `Content-Security-Policy: frame-ancestors 'none'` (ADR-013). Every answer of an operation and every refusal also has the header `Cache-Control: no-store` (ADR-014). Only a request that is not correct HTTP gets another answer, a plain text with status 400, because it never reaches our code. No browser sends such a request. This table grows with every slice (docs/12). The operations that are missing here are not built yet.
 
 | ID | Answer |
 |---|---|

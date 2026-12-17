@@ -20,6 +20,7 @@ A manager sees confirmed events only as factors on the day screen and by name in
 - **Large requests** are refused as soon as their size is known (docs/11, "Limits"). Otherwise anyone could fill the memory of the server without signing in. A sign-in has a much smaller limit, because many of them can wait at the same time (ADR-014).
 - **A very long `Accept` header** is refused when somebody opens a page (docs/11, "Limits"). The server takes this header apart, and nobody else gets an answer meanwhile.
 - **Other websites:** a request that changes something must name our own address in its `Origin` header. Otherwise the server refuses with "not allowed" (ADR-011). No other website can show our pages inside its own (ADR-013).
+- **After signing out,** no prices stay in the cache of the browser, because it may not keep an answer of an operation (docs/11, "Answers").
 - **Announcement text is not trusted.** It may contain mistakes or instructions aimed at the AI. The answer of YandexGPT is used only if it has the expected fields. Then it goes through the checks of FR-5, and an administrator must confirm it. The text is always shown as plain text.
 - **FastAPI's own pages** (`/docs`, `/redoc` and `/openapi.json`) are switched off. They would be open to everyone, and FR-1 allows only sign-in and the health check without a session.
 - **The files of the screens** are open to everyone, because nobody could sign in without them. They contain no data. Everything that a screen shows comes from an operation.

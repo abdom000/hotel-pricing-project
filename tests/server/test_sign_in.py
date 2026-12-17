@@ -27,6 +27,7 @@ from support import (
     Site,
     assert_refused,
     free_port,
+    operations,
     rows,
     running_server,
     sign_in,
@@ -410,6 +411,21 @@ def test_no_answer_can_be_shown_inside_another_website(tmp_path):
             answer = browser.get(path)
             assert answer.status_code == status
             assert answer.headers["Content-Security-Policy"] == "frame-ancestors 'none'"
+
+
+def test_no_browser_keeps_an_answer(tmp_path):
+    """ADR-014. Otherwise the last prices would still be in its cache after signing out."""
+    site = Site(tmp_path)
+    hotel = site.add_hotel("Hotel A")
+    site.add_user(ANNA, hotel)
+    room_type = site.add_room_type(hotel)
+    status = {}
+    for name, method, path in [*operations(site.app), ("unknown", "GET", "/api/unknown")]:
+        for browser in (site.visitor(), site.signed_in(ANNA)):
+            answer = browser.request(method, path.replace("{id}", str(room_type)))
+            assert answer.headers["Cache-Control"] == "no-store", name
+            status[name] = answer.status_code
+    assert (status["get_calendar"], status["unknown"]) == (200, 404)
 
 
 def test_the_message_says_what_is_wrong_with_a_field(tmp_path):
