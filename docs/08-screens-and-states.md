@@ -21,5 +21,5 @@ Every screen has four states: normal, empty, loading and error.
 - When something fails that this page does not describe, the user sees "Something went wrong. Try again" (docs/10, "Errors").
 - When a text had no details at all, SCR-7 says "No details were found. Fill them in by hand". The message is the same when YandexGPT found nothing and when it did not answer.
 - When no room type has been chosen yet, or the hotel does not have the one in the address, the calendar and the day show the first one in the list.
-- A user who opens a screen of the other role sees "You are not allowed to see this page" and no data.
+- A user who opens a screen of the other role sees "You are not allowed to see this page" and no data. The same happens on an open screen when somebody with the other role has signed in in another tab.
 - The interface is in English. Announcements may be in Russian.

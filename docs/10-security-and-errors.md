@@ -39,6 +39,8 @@ A manager sees confirmed events only as factors on the day screen and by name in
 | YandexGPT is slow, unavailable or returns something unusable | none | A draft with empty fields | Logs the failure without the announcement text |
 | The database is unavailable, or something else fails that nobody expected | `unavailable` | "Something went wrong. Try again", with the request id | Logs the failure with the same request id. Without the database, the health check fails too |
 
+When docs/08 gives a screen its own words for a failure, such as "The calendar could not be loaded", they replace the text of this table.
+
 ## Not protected in version 1
 
 - The number of sign-in attempts is not limited. For this reason passwords have at least 12 characters (docs/11, "Limits"). Many attempts at once make all other sign-ins wait.

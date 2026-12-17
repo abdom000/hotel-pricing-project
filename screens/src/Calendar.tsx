@@ -7,7 +7,7 @@ import { type CalendarDay, getCalendar, isRefused, listRoomTypes, type RoomType 
 type Known = { roomTypes?: RoomType[]; chosen?: RoomType; days?: CalendarDay[]; error?: unknown };
 
 /** SCR-2 in docs/08, without the parts that docs/12 leaves out. */
-export function Calendar({ onSessionEnded }: { onSessionEnded: () => void }) {
+export function Calendar({ onUserChanged }: { onUserChanged: () => void }) {
   const [{ roomTypes, chosen, days, error }, setKnown] = useState<Known>({});
   const newestQuestion = useRef<symbol>(undefined);
 
@@ -35,11 +35,12 @@ export function Calendar({ onSessionEnded }: { onSessionEnded: () => void }) {
         if (!isLate()) setKnown({ ...known, days });
       } catch (error) {
         if (isLate()) return;
-        if (isRefused(error, "not_signed_in")) onSessionEnded();
+        // The session has ended, or somebody else has signed in in another tab.
+        if (isRefused(error, "not_signed_in") || isRefused(error, "not_allowed")) onUserChanged();
         else setKnown({ ...known, error });
       }
     },
-    [onSessionEnded],
+    [onUserChanged],
   );
 
   useEffect(() => {

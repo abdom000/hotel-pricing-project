@@ -385,6 +385,23 @@ test("@phase10 'Try again' asks for new room types when another manager has sign
   await expect(page.locator("[aria-busy=true]")).toHaveCount(0);
 });
 
+test("@phase10 an administrator who has signed in meanwhile does not see the calendar", async ({
+  page,
+  website,
+}) => {
+  // docs/08, "Rules for all screens". Here "Try again" would never help.
+  await signIn(page, website);
+  await expect(page.locator("time")).toHaveCount(365);
+  await page.context().clearCookies();
+  await signIn(await page.context().newPage(), website, accounts.administrator);
+  await expect.poll(async () => (await page.context().cookies()).length).toBe(1);
+
+  await page.getByLabel("Room type").selectOption({ index: 1 });
+  const title = page.getByRole("heading", { level: 1 });
+  await expect(title).toHaveText("You are not allowed to see this page");
+  await expect(page.getByRole("button", { name: "Try again" })).toHaveCount(0);
+});
+
 test("@phase10 every level has its own colour", async ({ page, website }) => {
   // docs/08, "Rules for all screens": the level is a word, and it is also shown as a colour.
   await signIn(page, website);
