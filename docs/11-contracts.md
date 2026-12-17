@@ -103,7 +103,7 @@ The answers are JSON. Every answer, also a refusal, has the header `Content-Secu
 
 ## Commands
 
-The developer runs them on the server, as `python -m hotel_pricing <command>`.
+The developer runs them on the server, as `python -m hotel_pricing <command>`. Python finds them only with `PYTHONPATH=server`, which the Makefile and the container set themselves.
 
 | Command | What it does |
 |---|---|
