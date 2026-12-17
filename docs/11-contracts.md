@@ -140,4 +140,4 @@ One more setting exists only for the container:
 
 The values follow the rules of [schema-draft.md](schema-draft.md). The command reads all four files first. When one of them has a mistake, the command names the file and the line and changes nothing. A line break or another invisible character inside a value is also a mistake. Otherwise two stray quotation marks would hide all lines between them.
 
-At the end the command counts the hotels, accounts, holidays and seasons in the database. It also prints the last day that the holidays and the seasons cover, and it warns when the calendar already shows a year for which the files have no holiday or no season. From then on, every day would silently count as an ordinary one.
+At the end the command counts the hotels, accounts, holidays and seasons in the database. It also prints the last day that the holidays and the seasons cover, and it warns when the files have no holiday or no season for the year in which the calendar ends. Without them, every day of that year would silently count as an ordinary one.
