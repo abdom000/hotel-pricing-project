@@ -144,11 +144,11 @@ The page is almost empty in this phase. It asks OP-17 who is signed in and shows
 
 ## Phase 11. The container runs on this computer
 
-- [ ] One container contains the server and the built screens
-- [ ] Every start runs the migration, then the setup command, then the server. When one of the first two fails, the server does not start
-- [ ] `SAMPLE_DATA=small` or `SAMPLE_DATA=large` also adds the sample data, because managers cannot add room types yet
-- [ ] The tests of phase 1 also pass inside the container, because its version of SQLite can be older than the one on this computer. Some versions accept 30 February when a rule does not expect it
-- [ ] The container runs with the limits of the Amvera plan: 0.25 of a processor and 0.5 GB of memory. With the large sample data the calendar still appears in under 2 seconds
+- [x] One container contains the server and the built screens
+- [x] Every start runs the migration, then the setup command, then the server. When one of the first two fails, the server does not start
+- [x] `SAMPLE_DATA=small` or `SAMPLE_DATA=large` also adds the sample data, because managers cannot add room types yet
+- [x] The tests of phase 1 also pass inside the container, because its version of SQLite can be older than the one on this computer. Some versions accept 30 February when a rule does not expect it
+- [x] The container runs with the limits of the Amvera plan: 0.25 of a processor and 0.5 GB of memory. With the large sample data the calendar still appears in under 2 seconds
 
 **Proof:** start the container with these limits and the large sample data, open the calendar, and read the time in the developer tools. Ask for `/docs`, `/redoc` and `/openapi.json` with `curl -i`: 404 each time. Replace the container by a new one with the same data folder: the manager is still signed in. Make a mistake in a season file and start again: the container stops, and its log names the line.
 

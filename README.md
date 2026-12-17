@@ -14,7 +14,7 @@ make install
 
 ## Start
 
-The server needs some settings. Copy `.env.example` to `.env` and write a value behind every name. The file explains them.
+The server needs some settings. Copy `.env.example` to `.env` and write the values behind the names. The file explains them.
 
 Then run these commands, one after the other:
 
@@ -29,6 +29,18 @@ To sign in, use an email from `data/accounts.csv` and the password that you wrot
 
 The hotels and accounts in `data/` are invented. The seasons and the impact of every holiday are example values ([docs/open-questions.md](docs/open-questions.md)).
 
+## The container
+
+The website is published as one container (ADR-012). With Docker running, the same container can be tried on this computer, with the limits of the server on Amvera:
+
+```bash
+make container
+```
+
+It needs the file `.env`, and it has the same address as `make serve`, so stop that one first. After about 15 seconds the website answers.
+
+The container has its own database. The first start adds the small sample data, or the large one with `make container SIZE=large`. The database stays in Docker when the container stops, and `docker volume rm hotel-pricing-data` deletes it.
+
 ## Checks
 
 One command builds the project and checks everything. It fails if a single check fails.
@@ -42,7 +54,7 @@ make check
 | `make style` | The code follows one style and has no common mistakes | Ruff, Biome |
 | `make types` | Every value has the type that the code expects. The types of the server's answers are made from the server itself | mypy, openapi-typescript, TypeScript |
 | `make build` | The screens can be built | Vite |
-| `make test-server` | The tests in `tests/server` | pytest |
+| `make test-server` | The tests in `tests/server`. The ones for the container are skipped when Docker is not running | pytest |
 | `make test-screens` | The tests in `tests/screens`, in the engines of Chrome, Safari and Firefox | Playwright |
 
 The tests are written before the code. While a plan is being built, the tests of later phases therefore fail. With a number, the command leaves them out. Every phase has to pass it with its own number before it is committed, for example phase 5:

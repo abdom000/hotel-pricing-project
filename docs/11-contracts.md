@@ -119,6 +119,16 @@ All commands need two settings. A command that misses one, or finds a wrong one,
 | `DATABASE_PATH` | The file of the database as a full path, such as `/data/hotel.db`. Its folder must exist. A path without the first `/` is refused: on Amvera it would work until the next deployment, and then all data would be gone (ADR-012) |
 | `PUBLIC_ADDRESS` | Our own address, exactly as a browser writes it in the `Origin` header (ADR-011), such as `https://hotel.example`: small letters, and no slash or path at the end. `http://` is accepted only for `localhost`, because everywhere else the cookie of ADR-011 needs HTTPS |
 
+### The container
+
+The website is published as one container (ADR-012). At every start it runs `migrate`, `setup` and `serve`, one after the other. When one of them fails, the container stops, and its log names the reason. The server listens on port 8000. The folder `/data` has to come from outside the container, otherwise it does not start.
+
+One more setting exists only for the container:
+
+| Setting | Value |
+|---|---|
+| `SAMPLE_DATA` | `small` or `large` also runs the command `sample` at every start, because managers cannot add room types yet. Without a value nothing is added. Any other value is refused |
+
 ## Setup files
 
 | File | Columns |

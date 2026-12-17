@@ -43,3 +43,4 @@ A manager sees confirmed events only as factors on the day screen and by name in
 
 - The number of sign-in attempts is not limited. For this reason passwords have at least 12 characters (docs/11, "Limits"). Many attempts at once make all other sign-ins wait.
 - A forgotten password can be changed only by the developer.
+- Inside its container the server has all rights (the user `root`), because Amvera's documentation does not say whether another user may write into `/data`.

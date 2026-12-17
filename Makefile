@@ -10,7 +10,8 @@ NPX := npx --no-install
 # Show every problem in one run, not only the first one.
 MAKEFLAGS += --keep-going
 
-.PHONY: help install versions migrate setup sample serve format check style types build test-server test-screens
+.PHONY: help install versions migrate setup sample serve container format check style types build \
+	test-server test-screens
 
 help:
 	@echo "make install         install all tools inside this folder"
@@ -18,6 +19,7 @@ help:
 	@echo "make setup           load the hotels, accounts, holidays and seasons in data/"
 	@echo "make sample          add invented room types and events (SIZE=large: many of them)"
 	@echo "make serve           build the screens and start the server"
+	@echo "make container       start the website in Docker, with the limits of the server on Amvera"
 	@echo "make check           build the project and run every check and every test"
 	@echo "make check PHASE=1   the same, with only the tests of phase 1 and of earlier phases"
 	@echo "make format          rewrite the code in the agreed style"
@@ -47,6 +49,14 @@ serve test-server test-screens: build
 
 sample:
 	$(SERVER) sample $(SIZE)
+
+# The same container as on Amvera, with the limits of its plan (ADR-012). Its database stays in
+# Docker, in the volume "hotel-pricing-data".
+container:
+	docker build --tag hotel-pricing .
+	docker run --rm --cpus 0.25 --memory 500m --publish 127.0.0.1:8000:8000 \
+		--env-file .env --env DATABASE_PATH=/data/hotel.db --env SAMPLE_DATA=$(SIZE) \
+		--volume hotel-pricing-data:/data hotel-pricing
 
 check: style types build test-server test-screens
 	@echo "make check: everything passed."

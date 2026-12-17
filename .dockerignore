@@ -1,0 +1,15 @@
+# Only the files below can get into the container. Everything else stays outside, above all the
+# passwords in .env and the database (NFR-3).
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!vite.config.ts
+!screens
+!requirements.txt
+!constraints.txt
+!server
+!data
+!start.sh
+**/__pycache__
+**/.DS_Store
