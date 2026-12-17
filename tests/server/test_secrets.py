@@ -57,6 +57,15 @@ def test_no_value_from_env_file_is_in_the_repository():
 
 
 @pytest.mark.parametrize(
+    "name",
+    [".env", ".env.local", ".env.bak", "hotel.db", "hotel.db.bak", "hotel.sqlite", "server.log"],
+)
+def test_git_does_not_take_private_files(name):
+    """ "git add ." would put them into the repository (NFR-3, ADR-007)."""
+    assert git(PROJECT, "check-ignore", "--no-index", name).strip() == name
+
+
+@pytest.mark.parametrize(
     "line",
     [
         "AQVN" + "x" * 36,

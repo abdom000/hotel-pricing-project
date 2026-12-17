@@ -1,11 +1,13 @@
-# Secrets (NFR-3)
-.env
+# Secrets (NFR-3), also in a copy such as .env.local
+.env*
+!.env.example
 
-# Databases (ADR-007)
-*.db
-*.db-journal
-*.db-wal
-*.db-shm
+# Databases (ADR-007), also in a copy such as hotel.db.bak
+*.db*
+*.sqlite*
+
+# What a program has written into a file
+*.log
 
 # Installed tools
 .venv/
