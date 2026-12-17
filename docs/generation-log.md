@@ -167,3 +167,24 @@ Commit `17ac311`, 2026-12-17
 
 - **Corrected because of it:** the README now says 1.2 GB instead of 1 GB. It also asked for "Python 3.11 or newer", but with Python 3.14 about 150 of the 554 tests of the server failed. The website itself worked. This version warns when a program leaves a database open, as the tests do, and pytest counts every warning as a failure. One setting in `pyproject.toml` would ignore this warning, and then all tests pass with 3.14 too. It makes the existing tests less strict, so it needs my permission. Until then the README asks for 3.11.
 - **Not done yet:** publishing (phase 12), and a classmate who follows the README on another computer.
+
+## After the audit. What I decided
+
+2026-12-17. [ADR-014](adr/014-corrections-after-the-audit.md) is the record of the corrections.
+
+- **Asked for:** "نعم، طبّقها" (yes, apply them), my answer to the question whether the recommendations of the audit should be applied. Before it I was told what this means: four corrections, a newer Python, 16 sentences for the documents, and two things to remove.
+- **Produced:** one commit for every row of the table. `make check` passed with 574 tests of the server and 246 in the three browser engines, and also with Python 3.14.
+- **Changed, rejected or rolled back:** one existing test changed, `test_the_largest_request_is_accepted`. It used a sign-in with 100,000 bytes, and the server now refuses such a sign-in. The test sends the same size to an operation of its own, so it still proves the same limit. All new tests failed before the corrections.
+- **What I had been told wrongly:** that the limit for the sign-in also ends the long wait. It does not. The measurement in the container showed that the wait comes from the passwords, which are checked one after the other. The limit protects the memory, and docs/10 now says how long the wait can be.
+
+| What | Where |
+|---|---|
+| Finding 1: a sign-in has up to 5,000 bytes | docs/10, docs/11, `guard.py` |
+| Finding 3: a sign-in is refused when its password changes meanwhile | docs/10, `access.py`, `operations.py` |
+| Finding 5: the browser keeps no answer of an operation | docs/10, docs/11, `guard.py`, `refusals.py` |
+| Finding 12: the container refuses a database outside `/data` | docs/11, `start.sh` |
+| The checks also pass with Python 3.14 | README, `pyproject.toml` |
+| Line 17: no answer names the program of the server | docs/11, `__main__.py` |
+| Line 18: `certifi` is removed | `constraints.txt` |
+| Lines 1 to 15: what the website already did is described | docs/08, docs/09, docs/10, docs/11, schema-draft |
+| Line 16: the correction of a wrong test needs no decision record | docs/12, ADR-014 |

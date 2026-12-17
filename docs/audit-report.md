@@ -1,10 +1,10 @@
 # Audit report of the price calendar
 
-Lesson 9. On 2026-12-17, an agent that had not written the code searched for missing permission checks, for things that nobody asked for, and for secrets. It worked on a copy of commit `e0bdcfd`. Line numbers belong to this commit. Findings 1, 2, 3, 6, 9 and 12 were repeated with other programs before anything about them was changed.
+Lesson 9. On 2026-12-17, an agent that had not written the code searched for missing permission checks, for things that nobody asked for, and for secrets. It worked on a copy of commit `e0bdcfd`. Line numbers belong to this commit. Findings 1, 2, 3, 5, 6, 9 and 12 were repeated with other programs before anything about them was changed.
 
 ## Judgement
 
-Nobody can read or change data without a session, with the wrong role, or of another hotel. No key and no password is in the files or in the history. The weak side is different: one person without an account can slow the website down or fill its memory, and no document said so.
+Nobody can read or change data without a session, with the wrong role, or of another hotel. No key and no password is in the files or in the history. The weak side was different: one person without an account could stop the website, and no document said so (findings 1 and 2). Both are corrected. Such a person can still make everybody else wait for the sign-in (docs/10, "Not protected in version 1").
 
 ## Where every permission is checked
 
@@ -36,16 +36,16 @@ Every correction is one commit, and [generation-log.md](generation-log.md) lists
 | 16 | `git add .` would have taken `.env.local`, `hotel.db.bak` or `server.log` | `.gitignore` |
 | 10, 11, 12, 14 | Invisible characters and stray quotation marks in the setup files, a port such as `:08000`, and answers that our code does not write | Already corrected in Lesson 8 (findings 1, 11, 14 and 25 in [validation-report.md](validation-report.md)) |
 
-### They need my permission
+### Corrected with my permission
 
-AGENTS.md reserves these changes for me. All four were tried in a copy of the project.
+AGENTS.md reserves these changes for me. I agreed to all four on 2026-12-17, and [ADR-014](adr/014-corrections-after-the-audit.md) is their record.
 
-| No. | Finding | Proposal |
+| No. | Finding | Correction |
 |---|---|---|
-| 1 | About 150 sign-ins at once, each with 100,000 bytes, fill almost 500 MB of memory, without an account. The container has 500 MB. docs/10 promises that this cannot happen. In the container with the limits of Amvera, the website kept running, but nobody could sign in for more than two minutes | A smaller limit only for the sign-in: 5,000 bytes. The longest correct one has about 4,600. In the same container, all 150 were then refused at once, and the memory stayed at 72 MB. One existing test changes, because it sends a sign-in of 100,000 bytes |
-| 3 | When the password changes while somebody signs in with the old one, this session survives (12 of 12 tries). docs/10 promises that all sessions end | The sign-in reads the stored hash once more, together with starting the session |
-| 5 | After signing out, the browser still has the last prices in its cache | `Cache-Control: no-store` for every operation |
-| 12 | The container starts with a database outside `/data`, and the next deployment deletes it | `start.sh` refuses such a path |
+| 1 | Many sign-ins at once, each with 100,000 bytes, fill the memory, without an account. docs/10 promised that this cannot happen. In the container with the limits of Amvera, 150 of them filled the 500 MB, and 300 stopped the website after six seconds | A smaller limit only for the sign-in: 5,000 bytes. The longest correct one has about 4,600. Now 300 at once need 180 MB, and the website keeps running. One existing test changed, because it sent a sign-in of 100,000 bytes |
+| 3 | When the password changed while somebody signed in with the old one, this session survived (12 of 12 tries). docs/10 promises that all sessions end | The sign-in reads the stored hash once more, together with starting the session |
+| 5 | After signing out, Chrome and Firefox still had the room types with their prices in the cache | `Cache-Control: no-store` for every operation. Now nothing is left there |
+| 12 | The container started with a database outside `/data`, and the next deployment would have deleted it | `start.sh` refuses such a path |
 
 ### Not corrected
 
@@ -60,7 +60,7 @@ AGENTS.md reserves these changes for me. All four were tried in a copy of the pr
 
 ## What no document mentions
 
-There is no operation, no screen, no setting and no column that nobody asked for. But the documents are silent about the following. I decide about every line. Until then nothing changes.
+There is no operation, no screen, no setting and no column that nobody asked for. But the documents were silent about the following. On 2026-12-17 I accepted every line: the sentences are now in the documents, and the last two things are removed.
 
 | No. | What | Proposal |
 |---|---|---|

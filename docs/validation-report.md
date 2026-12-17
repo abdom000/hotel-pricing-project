@@ -107,9 +107,11 @@ A **generation error** means that the document is right and the product was wron
 
 ## Is the coverage real?
 
-The table names 38 of the 203 test functions. The other 165 check rules of docs/06 to docs/12 and of the decisions, and 28 of them check behaviour that no document mentions, such as the equal time for an unknown email. Sentences for this behaviour are proposed in [audit-report.md](audit-report.md), "What no document mentions". Nobody checks the column "Status" automatically.
+The table names 38 of the 203 test functions. The other 165 check rules of docs/06 to docs/12 and of the decisions, and 28 of them check behaviour that no document mentions, such as the equal time for an unknown email. The sentences for this behaviour are in [audit-report.md](audit-report.md), "What no document mentions", and since 2026-12-17 also in the documents. Nobody checks the column "Status" automatically.
 
 ## Questions for me
 
-- **21:** should the documents allow a second administrator? Proposal: no, and docs/11 says that the setup command does not check it.
-- **29:** does the correction of a wrong test need a decision record? Proposal: no. My permission and an entry in the generation log are enough.
+I answered both on 2026-12-17.
+
+- **21:** should the documents allow a second administrator? No. docs/11, "Setup files", says that the setup command does not check it.
+- **29:** does the correction of a wrong test need a decision record? No. My permission and an entry in the generation log are enough (ADR-014; docs/12, "Boundaries").
