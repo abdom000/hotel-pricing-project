@@ -60,6 +60,16 @@ def test_an_address_that_no_browser_would_send_is_refused(tmp_path, address):
     assert_stopped(command("serve", folder=tmp_path, **settings), "PUBLIC_ADDRESS")
 
 
+@pytest.mark.parametrize(
+    "address",
+    ["https://hotel.example:08443", "https://hotel.example:100000", "http://localhost:08000"],
+)
+def test_a_port_that_no_browser_would_write_is_refused(tmp_path, address):
+    """docs/11, "Commands": the address "exactly as a browser writes it"."""
+    settings = complete(tmp_path) | {"PUBLIC_ADDRESS": address}
+    assert_stopped(command("serve", folder=tmp_path, **settings), "PUBLIC_ADDRESS")
+
+
 @pytest.mark.parametrize("path", ["hotel.db", "data/hotel.db", "{folder}/missing/hotel.db", "/"])
 @pytest.mark.parametrize("name", ["serve", "migrate"])
 def test_a_wrong_path_of_the_database_is_refused(tmp_path, name, path):

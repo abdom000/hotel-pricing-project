@@ -6,9 +6,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 # Exactly what a browser writes in the Origin header: small letters, no slash or path at the end,
-# and no port when it is the usual one.
+# and no port when it is the usual one. A port never begins with 0.
+PORT = "[1-9][0-9]{0,4}"
 ADDRESS = re.compile(
-    r"https://[a-z0-9][a-z0-9.-]*(:(?!443$)[0-9]+)?|http://localhost(:(?!80$)[0-9]+)?"
+    rf"https://[a-z0-9][a-z0-9.-]*(:(?!443$){PORT})?|http://localhost(:(?!80$){PORT})?"
 )
 
 
