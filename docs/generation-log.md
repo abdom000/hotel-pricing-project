@@ -112,3 +112,4 @@ Commit `17ac311`, 2026-12-17
 | 6 | generation error | The calendar asks again who is signed in when somebody else has signed in in another tab. docs/10 now says that docs/08 may replace its texts (docs/08, docs/10, `Calendar.tsx`, `App.tsx`) |
 | 11 | generation error | `PUBLIC_ADDRESS` with a port such as `08000` is refused (`settings.py`) |
 | 13 | generation error | `make container` allows no swap, like the tests (`Makefile`) |
+| 2 | description error | docs/11: the container runs the setup command at every start, and `serve` alone does not |

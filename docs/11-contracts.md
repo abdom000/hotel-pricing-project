@@ -26,7 +26,7 @@ Except for OP-1 and OP-16, every operation refuses with `not_signed_in` when the
 | OP-16 | `health` | Everyone | none | "ok", only when one of our tables can be read | `unavailable`: the database does not answer or has no tables | FR-1 |
 | OP-17 | `get_session` | Manager, administrator | none | The role of the signed-in user | never | FR-1 |
 
-The setup command (FR-16) runs every time the server starts, and the developer can also run it by hand. It is not an operation that users can call. See "Commands" below.
+The setup command (FR-16) is not an operation that users can call. The container runs it at every start, and the developer can also run it by hand. See "Commands" below.
 
 ## How the screens call the operations
 
