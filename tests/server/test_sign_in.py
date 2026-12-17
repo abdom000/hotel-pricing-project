@@ -413,6 +413,17 @@ def test_no_answer_can_be_shown_inside_another_website(tmp_path):
             assert answer.headers["Content-Security-Policy"] == "frame-ancestors 'none'"
 
 
+def test_no_answer_names_the_program_of_the_server(tmp_path):
+    """docs/11, "Answers". The header would only tell strangers which weak points to look for."""
+    site = Site(tmp_path)
+    port = free_port()
+    settings = {"DATABASE_PATH": str(site.file), "PUBLIC_ADDRESS": ADDRESS}
+    with running_server(tmp_path, port, tmp_path / "server.log", **settings):
+        for path in ("/health", "/api/session", "/calendar/unknown"):
+            with Client(base_url=f"http://127.0.0.1:{port}") as browser:
+                assert "Server" not in browser.get(path).headers
+
+
 def test_no_browser_keeps_an_answer(tmp_path):
     """ADR-014. Otherwise the last prices would still be in its cache after signing out."""
     site = Site(tmp_path)

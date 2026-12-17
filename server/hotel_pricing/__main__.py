@@ -44,6 +44,7 @@ def main(arguments: list[str]) -> int:
                 host=chosen.host,
                 port=chosen.port,
                 access_log=False,
+                server_header=False,
                 # No other website can show our answers inside its own pages (ADR-013).
                 headers=[("Content-Security-Policy", "frame-ancestors 'none'")],
             )
