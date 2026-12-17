@@ -315,6 +315,19 @@ def test_a_failure_writes_no_values_into_the_log(tmp_path, capfd, table):
         assert value not in answer.text
 
 
+def test_a_damaged_value_is_not_written_into_the_log(tmp_path, capfd):
+    """Python repeats a text that it cannot read. Here it is the hash of a password."""
+    site = hotel_with_a_manager(tmp_path)
+    with site.engine.begin() as connection:
+        damaged = "UPDATE users SET password_hash = CAST(password_hash || x'ff' AS TEXT)"
+        connection.execute(text(damaged))
+    capfd.readouterr()
+    assert_refused(sign_in(site.visitor(), ANNA), "unavailable")
+    written = "".join(capfd.readouterr())
+    assert "OperationalError" in written
+    assert site.password_hash not in written
+
+
 def test_no_other_website_can_replace_the_cookie(tmp_path):
     """ADR-013. Browsers look at the beginning of the name. They accept such a cookie only together
     with the rules in test_the_cookie_is_protected.

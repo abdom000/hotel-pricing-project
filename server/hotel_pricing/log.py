@@ -49,10 +49,12 @@ class LogEveryRequest:
 
 def describe(error: Exception) -> dict[str, object]:
     """What failed, and where. The text of an error may repeat a value that somebody has typed, so
-    it is left out (docs/10, "Rules"). Only SQLite names nothing but tables, columns and rules.
+    it is left out (docs/10, "Rules"). Only SQLite names nothing but tables, columns and rules. An
+    error without its code comes from Python, which repeats a text that it cannot read.
     """
     cause = getattr(error, "orig", None) or error
     name = type(cause).__name__
+    from_sqlite = isinstance(cause, sqlite3.Error) and hasattr(cause, "sqlite_errorcode")
     frames = traceback.extract_tb(error.__traceback__)
     places = [
         f"{Path(frame.filename).name}:{frame.lineno}"
@@ -60,6 +62,6 @@ def describe(error: Exception) -> dict[str, object]:
         if OUR_CODE in Path(frame.filename).parents or frame is frames[-1]
     ]
     return {
-        "error": f"{name}: {cause}" if isinstance(cause, sqlite3.Error) else name,
+        "error": f"{name}: {cause}" if from_sqlite else name,
         "places": places,
     }
