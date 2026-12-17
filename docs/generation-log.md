@@ -89,3 +89,11 @@ Commit `f656103`, 2026-12-17
 - **Asked for:** "نعم، أصلحه" (yes, correct it), my answer to the question whether this existing test may be changed. AGENTS.md asks for my permission before such a change.
 - **Produced:** one new line in `test_many_people_at_once_get_an_answer`, a test of phase 5. `make check PHASE=10` passed with 523 tests of the server and 240 in the three browser engines.
 - **Changed, rejected or rolled back:** the website itself was right and did not change. The test created its sessions with the fixed date 2026-12-16 and then asked a server with the real clock, so it failed from the next day on. Nobody could notice this while all phases were built on one day. Afterwards all other tests were run in copies of the project as if it were another day, for more than 20 days until August 2028, and no other test depended on the date. The corrected test still notices the mistake that it was written for.
+
+## Phase 11. The container runs on this computer
+
+Commit `17ac311`, 2026-12-17
+
+- **Asked for:** "نعم، ابدأ" (yes, start), my answer to the question whether the website should now run inside Docker. Before it I was told that Docker would be opened, that the official images of Python and Node would be downloaded, and that a `Dockerfile` would be written.
+- **Produced:** a container with the server and the built screens, its start in `start.sh`, and the command `make container`. `make check PHASE=11` passed with 548 tests of the server and 240 in the three browser engines. With the limits of Amvera the website answers 14 seconds after its start, a sign-in takes 1.3 seconds, the calendar appears in about 0.2 seconds, and the memory stays below 130 of 500 MB. The proof of the plan was also done by hand in a browser.
+- **Changed, rejected or rolled back:** nothing was rolled back, and no existing test was changed. Some of the new tests first waited without an end when a mistake was planted, so every container now gets a limited time. `package.json` now separates the packages that build the screens from the tools that check them, so the container downloads 21 packages instead of about 60. The server runs as `root` inside the container, and docs/10 says why. All 25 planted mistakes were noticed.
