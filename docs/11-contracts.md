@@ -109,7 +109,7 @@ The developer runs them on the server, as `python -m hotel_pricing <command>`.
 |---|---|
 | `migrate` | Creates the tables, or brings them up to date. Running it again changes nothing |
 | `setup` | Loads the setup files from the folder `data` (FR-16). `--data` names another folder |
-| `sample small`, `sample large` | Adds invented room types and events to the first hotel, for trying the website. It does nothing when the database already has room types or events |
+| `sample small`, `sample large` | Adds invented room types to the first hotel, and invented events for the whole city, for trying the website. It does nothing when the database already has room types or events |
 | `serve` | Starts the server. `--host` and `--port` change where it listens. It does not start when the screens are not built yet |
 
 All commands need two settings. A command that misses one, or finds a wrong one, names it and stops (NFR-3).

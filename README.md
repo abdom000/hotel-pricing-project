@@ -22,7 +22,7 @@ Then run these commands, one after the other:
 |---|---|
 | `make migrate` | Creates the database. After an update of the project it brings the tables up to date, and it never removes data |
 | `make setup` | Loads the hotels, accounts, public holidays and seasons from the files in `data/`. Run it again after every change of these files |
-| `make sample` | Adds invented room types and events to the first hotel, for trying the website. `make sample SIZE=large` adds many more |
+| `make sample` | Adds invented room types to the first hotel, and invented events for the whole city, for trying the website. `make sample SIZE=large` adds many more |
 | `make serve` | Builds the screens and starts the server. Open http://localhost:8000 in Chrome or Firefox. Safari cannot sign in there, because it refuses the cookie without HTTPS. Press Ctrl+C to stop the server |
 
 To sign in, use an email from `data/accounts.csv` and the password that you wrote in `.env` for this account.

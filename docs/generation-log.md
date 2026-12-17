@@ -125,3 +125,4 @@ Commit `17ac311`, 2026-12-17
 | 16 | description error | docs/10: a body that is not JSON has no field to name |
 | 17 | description error | schema-draft: Events leaves out drafts and rejected events, not Demand |
 | 18, 19 | description error | docs/08: the sign-in has no address of its own, and it opens at the next request after the session has ended |
+| 22 | description error | README, docs/11: the sample events belong to the city, not to the first hotel |
