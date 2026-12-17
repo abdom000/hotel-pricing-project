@@ -81,3 +81,11 @@ Commit `5cbee0d`, 2026-12-16
 - **Asked for:** the same message as for phase 8.
 - **Produced:** the calendar with its normal, empty, loading and error state, and a general message for failures that nobody expected. `make check PHASE=10` passed with 522 tests of the server and 240 in the three browser engines. With the large sample the calendar appears in less than 0.1 seconds on this computer. The proof of the plan was also done by hand in a browser.
 - **Changed, rejected or rolled back:** nothing was rolled back, and no existing test was changed. Ten new tests were added, for example that every day stands under its weekday also when the browser is in another time zone. docs/08 now says that the address of the calendar contains the chosen room type. 1,000,000 fits into a day on a phone only with very small text, so the size of the text follows the longest price. All 41 planted mistakes were noticed, one of them only after a test became stricter.
+
+## Correction after phase 10. A test passed only on 16 December
+
+Commit `f656103`, 2026-12-17
+
+- **Asked for:** "نعم، أصلحه" (yes, correct it), my answer to the question whether this existing test may be changed. AGENTS.md asks for my permission before such a change.
+- **Produced:** one new line in `test_many_people_at_once_get_an_answer`, a test of phase 5. `make check PHASE=10` passed with 523 tests of the server and 240 in the three browser engines.
+- **Changed, rejected or rolled back:** the website itself was right and did not change. The test created its sessions with the fixed date 2026-12-16 and then asked a server with the real clock, so it failed from the next day on. Nobody could notice this while all phases were built on one day. Afterwards all other tests were run in copies of the project as if it were another day, for more than 20 days until August 2028, and no other test depended on the date. The corrected test still notices the mistake that it was written for.
