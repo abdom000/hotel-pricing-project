@@ -145,3 +145,25 @@ Commit `17ac311`, 2026-12-17
 | 16 | Git also ignores copies such as `.env.local` and `hotel.db.bak` (`.gitignore`) |
 | 4 | docs/10: an account that is removed from `accounts.csv` still works, and how to close it |
 | 9 | docs/10: a neighbour under the shared address can sign a visitor out or lock them out |
+
+## Lesson 10. The instructions
+
+2026-12-17. This is the part that is possible before the website is published.
+
+- **Asked for:** "come on finish everything !!". Later I refused that the agent adds the file for Amvera or uploads anything, because I want to do this myself.
+- **Produced:** README.md with numbered steps from an empty computer to the running website, all settings, later changes, the health check and the lines of the log.
+- **Tried:** a program followed the steps literally in an empty folder, with a new installation and with nothing from this project except the copy of step 1.
+
+| Step | Result |
+|---|---|
+| 1. Get the project | WORKED with a copy on this computer, because the repository on GitHub was still empty |
+| 2. Install the tools | WORKED in 7 minutes. One download broke off, and the command repeated it by itself |
+| 3. Write the settings | WORKED |
+| 4. Create the database | WORKED |
+| 5. Load the hotels, accounts, public holidays and seasons | WORKED |
+| 6. Add invented room types | WORKED |
+| 7. Build the screens and start the server | WORKED |
+| 8. Sign in | WORKED with all three accounts. Each of them got what the table promises |
+
+- **Corrected because of it:** the README now says 1.2 GB instead of 1 GB. It also asked for "Python 3.11 or newer", but with Python 3.14 about 150 of the 554 tests of the server failed. The website itself worked. This version warns when a program leaves a database open, as the tests do, and pytest counts every warning as a failure. One setting in `pyproject.toml` would ignore this warning, and then all tests pass with 3.14 too. It makes the existing tests less strict, so it needs my permission. Until then the README asks for 3.11.
+- **Not done yet:** publishing (phase 12), and a classmate who follows the README on another computer.

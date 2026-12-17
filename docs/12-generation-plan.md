@@ -16,7 +16,7 @@ The first slice is being built, one phase at a time. The ticked boxes in [plans/
 3. Choose the first slice and plan it (Lesson 5). Done: "First slice" below and [plans/price-calendar.md](../plans/price-calendar.md), checked by a reviewer who had not written it.
 4. Write failing tests for each requirement of the slice and list them (Lesson 6). Done: [tests/TRACEABILITY.md](../tests/TRACEABILITY.md).
 5. Write the code, one phase and one commit at a time, and log each phase in `docs/generation-log.md` (Lesson 7).
-6. Check the slice against these documents, audit it and publish it (Lessons 8 to 10).
+6. Check the slice against these documents, audit it and publish it (Lessons 8 to 10). The check and the audit are done: [validation-report.md](validation-report.md) and [audit-report.md](audit-report.md). Publishing is phase 12.
 7. Build the other requirements of version 1 in the same way.
 
 ## First slice
