@@ -121,3 +121,4 @@ Commit `17ac311`, 2026-12-17
 | 9 | description error | schema-draft: the next successful sign-in removes the rows of ended sessions |
 | 12 | description error | `.env.example`: `make container` sets `SAMPLE_DATA` itself |
 | 14 | description error | docs/11: a request that is not correct HTTP gets another answer |
+| 15 | description error | docs/11, docs/10: the limit of 100,000 bytes is about the body of a request |
