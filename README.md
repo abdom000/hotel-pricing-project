@@ -2,7 +2,7 @@
 
 A website that recommends room prices to hotels in Kazan. It looks at events, public holidays and seasons, and the manager of the hotel always keeps the final decision.
 
-What it must do is written in [docs/](docs/01-problem-and-user.md). What is already built is listed in [docs/12-generation-plan.md](docs/12-generation-plan.md), under "Status".
+What it must do is written in [docs/](docs/01-problem-and-user.md). The first part is built: a manager signs in and sees the demand level and the recommended price of the next 365 days. It is not published yet. The next parts are in [docs/12-generation-plan.md](docs/12-generation-plan.md).
 
 ## Install
 

@@ -117,3 +117,4 @@ Commit `17ac311`, 2026-12-17
 | 4 | description error | docs/10: when the health check fails, and that a running server does not notice a deleted file |
 | 5 | description error | docs/09: the setup command keeps the database while it checks the passwords, so the container runs it before the server |
 | 7 | description error | docs/10: the messages of the setup command repeat the wrong value |
+| 8 | description error | README: the price calendar is built, and it is not published yet |
