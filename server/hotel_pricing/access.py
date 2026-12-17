@@ -105,10 +105,14 @@ def user_with_password(engine: Engine, email: str, password: str) -> User | None
     return user if passwords.verify(password, user.password_hash) else None
 
 
-def start_session(database: Session, user: User, now: datetime) -> str:
+def start_session(database: Session, user: User, now: datetime) -> str | None:
     """The key of a new session, for the browser. The database gets only its hash, so a copy of the
-    database does not let anyone in (ADR-011).
+    database does not let anyone in (ADR-011). There is no key when the password has changed after
+    it was checked (ADR-014).
     """
+    stored_hash = database.scalar(select(User.password_hash).where(User.id == user.id))
+    if stored_hash != user.password_hash:
+        return None
     database.execute(delete(SignIn).where(SignIn.expires_at <= in_utc(now)))
     key = secrets.token_urlsafe(32)
     end = in_utc(now + SESSION_LENGTH)

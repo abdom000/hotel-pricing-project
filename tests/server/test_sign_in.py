@@ -17,7 +17,9 @@ from fastapi import APIRouter, Body
 from httpx2 import Client, Limits
 from pwdlib import PasswordHash
 from sqlalchemy import text
+from sqlalchemy.orm import Session
 
+from hotel_pricing import access
 from hotel_pricing.guard import GuardedOperation
 from support import (
     ADDRESS,
@@ -192,6 +194,25 @@ def test_ended_sessions_do_not_stay_in_the_database(tmp_path):
     site.now += timedelta(hours=13)
     site.signed_in(ANNA)
     assert len(rows(site.engine, "sessions")) == 1
+
+
+def test_a_password_that_changes_during_the_sign_in_opens_nothing(tmp_path, monkeypatch):
+    """ADR-014. The setup command can run after the old password has been checked, and before the
+    session starts.
+    """
+    site = hotel_with_a_manager(tmp_path)
+    check = access.user_with_password
+
+    def change_it_afterwards(*arguments):
+        user = check(*arguments)
+        with Session(site.engine) as database, database.begin():
+            account = access.Account(ANNA, "manager", "Hotel A")
+            access.save_account(database, account, "another " + PASSWORD)
+        return user
+
+    monkeypatch.setattr(access, "user_with_password", change_it_afterwards)
+    assert_refused(sign_in(site.visitor(), ANNA), "wrong_credentials")
+    assert rows(site.engine, "sessions") == []
 
 
 def test_the_database_does_not_contain_the_key(tmp_path):

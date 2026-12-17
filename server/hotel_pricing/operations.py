@@ -132,9 +132,12 @@ def sign_in(
     user: UserWithPassword, database: Database, now: Now, response: Response
 ) -> SessionRole:
     """OP-1."""
+    key = access.start_session(database, user, now)
+    if key is None:
+        raise RefusedError("wrong_credentials")
     response.set_cookie(
         COOKIE,
-        access.start_session(database, user, now),
+        key,
         max_age=int(access.SESSION_LENGTH.total_seconds()),
         secure=True,
         httponly=True,
