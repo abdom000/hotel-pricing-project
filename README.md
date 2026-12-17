@@ -64,3 +64,4 @@ make check PHASE=5
 ```
 
 `make format` corrects the style. It changes files.
+# hotel-pricing-project
