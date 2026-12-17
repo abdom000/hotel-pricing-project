@@ -48,5 +48,5 @@ Data and tools:
 - Nothing that a user has entered is deleted in version 1.
 - The setup command replaces all holidays and seasons with the ones in its files.
 - When a password is changed, all sessions of this account end.
-- A request may have up to 100,000 bytes.
+- A request may have up to 100,000 bytes, and a sign-in up to 5,000.
 - The server uses SQLAlchemy and Alembic for the database. The screens are built with Vite.

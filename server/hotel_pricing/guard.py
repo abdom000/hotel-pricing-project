@@ -6,10 +6,11 @@ from typing import Any
 from fastapi import Request, Response
 from fastapi.routing import APIRoute
 from starlette.exceptions import HTTPException
+from starlette.types import Receive, Scope
 
 from hotel_pricing.refusals import RefusedError
 
-LARGEST_REQUEST = 100_000  # bytes (docs/11, "Limits")
+LARGEST_REQUEST, LARGEST_SIGN_IN = 100_000, 5_000  # bytes (docs/11, "Limits")
 
 
 class GuardedOperation(APIRoute):
@@ -17,6 +18,8 @@ class GuardedOperation(APIRoute):
 
     def get_route_handler(self) -> Callable[[Request], Coroutine[Any, Any, Response]]:
         handle = super().get_route_handler()
+        # Everyone can send a sign-in, and many of them wait at the same time (ADR-014).
+        limit = LARGEST_SIGN_IN if self.name == "sign_in" else LARGEST_REQUEST
 
         async def check_first(request: Request) -> Response:
             # Browsers name the website that starts a change, and no website can write another name
@@ -24,9 +27,9 @@ class GuardedOperation(APIRoute):
             origin = request.headers.get("Origin")
             if request.method != "GET" and origin != request.app.state.public_address:
                 raise RefusedError("not_allowed")
-            if int(request.headers.get("Content-Length", 0)) > LARGEST_REQUEST:
+            if int(request.headers.get("Content-Length", 0)) > limit:
                 raise RefusedError("invalid_input")
-            return await handle(LimitedRequest(request.scope, request.receive))
+            return await handle(LimitedRequest(request.scope, request.receive, limit))
 
         return check_first
 
@@ -34,10 +37,14 @@ class GuardedOperation(APIRoute):
 class LimitedRequest(Request):
     """A request can also come in pieces that do not say how many will follow."""
 
+    def __init__(self, scope: Scope, receive: Receive, limit: int) -> None:
+        super().__init__(scope, receive)
+        self.limit = limit
+
     async def stream(self) -> AsyncGenerator[bytes, None]:
         size = 0
         async for piece in super().stream():
             size += len(piece)
-            if size > LARGEST_REQUEST:
+            if size > self.limit:
                 raise HTTPException(413)
             yield piece

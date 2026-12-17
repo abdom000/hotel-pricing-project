@@ -17,7 +17,7 @@ A manager sees confirmed events only as factors on the day screen and by name in
 - **Someone else's data:** for another hotel's room type, or another manager's notification, the server answers "not found", the same as for data that does not exist. The answer does not reveal that the id belongs to someone else.
 - **Sessions** end at sign-out or after 12 hours. The server checks the time itself, because a copied cookie does not expire. When the password of an account is changed, all its sessions end. The browser keeps the key in a cookie that JavaScript cannot read (ADR-011) and that no other website can replace (ADR-013). The server ignores a cookie whose name only looks like ours.
 - **Many sign-ins at once:** only one password is checked at a time, because each check needs about 64 MB of memory (ADR-011). The other sign-ins wait, and everything else keeps working meanwhile.
-- **Large requests** are refused as soon as their size is known (docs/11, "Limits"). Otherwise anyone could fill the memory of the server without signing in.
+- **Large requests** are refused as soon as their size is known (docs/11, "Limits"). Otherwise anyone could fill the memory of the server without signing in. A sign-in has a much smaller limit, because many of them can wait at the same time (ADR-014).
 - **A very long `Accept` header** is refused when somebody opens a page (docs/11, "Limits"). The server takes this header apart, and nobody else gets an answer meanwhile.
 - **Other websites:** a request that changes something must name our own address in its `Origin` header. Otherwise the server refuses with "not allowed" (ADR-011). No other website can show our pages inside its own (ADR-013).
 - **Announcement text is not trusted.** It may contain mistakes or instructions aimed at the AI. The answer of YandexGPT is used only if it has the expected fields. Then it goes through the checks of FR-5, and an administrator must confirm it. The text is always shown as plain text.
@@ -44,7 +44,7 @@ When docs/08 gives a screen its own words for a failure, such as "The calendar c
 
 ## Not protected in version 1
 
-- The number of sign-in attempts is not limited. For this reason passwords have at least 12 characters (docs/11, "Limits"). Many attempts at once make all other sign-ins wait.
+- The number of sign-in attempts is not limited. For this reason passwords have at least 12 characters (docs/11, "Limits"). Many attempts at once make all other sign-ins wait. With the limits of Amvera every attempt takes about 1.4 seconds, so 150 at once block the sign-in for more than three minutes. Everything else keeps working meanwhile.
 - A forgotten password can be changed only by the developer.
 - An account that is removed from `accounts.csv` still works, because the setup command never removes one (docs/06, "Deleting"). To close an account, the developer keeps its line, gives its variable a new random password and runs the setup command. This also ends its sessions.
 - Another website under the shared address of Amvera can sign a visitor out, or lock them out until they delete their cookies. It needs only many cookies of its own, and it can read nothing. Only an address of our own would prevent this (ADR-013, option C).

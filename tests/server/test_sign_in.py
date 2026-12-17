@@ -10,12 +10,15 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from http.cookies import SimpleCookie
 from statistics import median
+from typing import Annotated
 
 import pytest
+from fastapi import APIRouter, Body
 from httpx2 import Client, Limits
 from pwdlib import PasswordHash
 from sqlalchemy import text
 
+from hotel_pricing.guard import GuardedOperation
 from support import (
     ADDRESS,
     PASSWORD,
@@ -416,17 +419,54 @@ def test_a_body_that_cannot_be_read_is_refused(tmp_path, content):
 
 @pytest.mark.parametrize("in_pieces", [False, True], ids=["known length", "in pieces"])
 def test_the_largest_request_is_accepted(tmp_path, in_pieces):
-    """docs/11, "Limits": up to 100,000 bytes, and one more is too many."""
+    """docs/11, "Limits": up to 100,000 bytes, and one more is too many. Until now only the sign-in
+    reads a body, and it has a smaller limit. So this test adds an operation.
+    """
+    site = Site(tmp_path)
+    more_operations = APIRouter(route_class=GuardedOperation)
+
+    @more_operations.post("/api/texts")
+    def save_text(text: Annotated[str, Body()]) -> str:
+        return text
+
+    site.app.include_router(more_operations)
+    visitor = site.visitor()
+    header = {"Content-Type": "application/json"}
+    for size, status in ((100_000, 200), (100_001, 422)):
+        content = b'"a text"'.ljust(size)  # spaces at the end change nothing
+        pieces = (content[start : start + 1000] for start in range(0, size, 1000))
+        answer = visitor.post(
+            "/api/texts", content=pieces if in_pieces else content, headers=header
+        )
+        assert answer.status_code == status
+
+
+@pytest.mark.parametrize("in_pieces", [False, True], ids=["known length", "in pieces"])
+def test_the_largest_sign_in_is_accepted(tmp_path, in_pieces):
+    """ADR-014. Everyone can send a sign-in, and many of them wait at the same time with everything
+    that they contain.
+    """
     visitor = hotel_with_a_manager(tmp_path).visitor()
     body = json.dumps({"email": ANNA, "password": PASSWORD}).encode()
     header = {"Content-Type": "application/json"}
-    for size, status in ((100_000, 200), (100_001, 422)):
-        content = body.ljust(size)  # spaces at the end change nothing
+    for size, status in ((5_000, 200), (5_001, 422)):
+        content = body.ljust(size)
         pieces = (content[start : start + 1000] for start in range(0, size, 1000))
         answer = visitor.post(
             "/api/session", content=pieces if in_pieces else content, headers=header
         )
         assert answer.status_code == status
+
+
+def test_the_longest_correct_sign_in_is_small_enough(tmp_path):
+    """Some programs write every character as twelve bytes."""
+    visitor = hotel_with_a_manager(tmp_path).visitor()
+    longest = {"email": "\N{HOTEL}" * 254, "password": "\N{HOTEL}" * 128}
+    body = json.dumps(longest).encode()
+    assert len(body) > 254 * 12
+    header = {"Content-Type": "application/json"}
+    answer = visitor.post("/api/session", content=body, headers=header)
+    assert_refused(answer, "wrong_credentials")
 
 
 def test_a_large_request_to_sign_out_is_refused_too(tmp_path):
