@@ -24,7 +24,7 @@ A manager sees confirmed events only as factors on the day screen and by name in
 - **The files of the screens** are open to everyone, because nobody could sign in without them. They contain no data. Everything that a screen shows comes from an operation.
 - **Passwords** are stored only as an Argon2 hash (ADR-011). The setup files contain no passwords, only the names of the environment variables that hold them. The setup command refuses a password that is missing, too short or too long, and names its variable.
 - **Keys** are read only from environment variables. The file `.env` is never committed. `.env.example` lists the names without real values.
-- **Logs** never contain the values of a request or of a database row, also not inside the text of an error (NFR-6).
+- **Logs** never contain the values of a request or of a database row, also not inside the text of an error (NFR-6). Only the messages of the setup command repeat a wrong value of its files, or the hotel of an account, so that the developer finds the mistake. This is one more reason to write no password into these files.
 
 ## Errors
 
