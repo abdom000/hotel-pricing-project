@@ -447,6 +447,7 @@ def test_many_people_at_once_get_an_answer(tmp_path):
     wait must not use up the threads of the server, because then it would stop for everybody.
     """
     site = hotel_with_a_manager(tmp_path)
+    site.now = datetime.now(UTC)  # the same clock as the running server
     visitor = site.visitor()
     keys = [cookie_of(sign_in(visitor, ANNA)) for _ in range(150)]
     cookies = [{"Cookie": f"{key.key}={key.value}"} for key in keys]
