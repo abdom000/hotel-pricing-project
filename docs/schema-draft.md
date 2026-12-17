@@ -122,6 +122,8 @@ A row exists from sign-in until sign-out. After 12 hours the session has ended (
 - **Recommendation.** It is calculated from the room type, the season, the holidays and the confirmed events every time it is needed (docs/06, "Entities"). A stored copy could be out of date.
 - **An undecided day.** It is a day without a row in `decisions` (docs/06, "State transitions").
 
+Alembic adds a table of its own, `alembic_version`, with the number of the last migration.
+
 ## Rules the server must check
 
 SQLite accepts a row that breaks one of these rules.

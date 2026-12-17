@@ -17,9 +17,11 @@ Every screen has four states: normal, empty, loading and error.
 - The level is always written as a word, not only shown as a colour.
 - Every screen except the sign-in has its own address. The one of the calendar also contains the chosen room type, such as `/calendar?room_type=2`. After a reload the user is still signed in and sees the same screen (OP-17).
 - Without a session, or when the session has ended, the sign-in screen opens instead of every other screen (docs/10, "Errors"). An open page notices the end of the session when it asks the server the next time.
+- With the button Back, a page asks again who is signed in. After a session has ended, the next sign-in leads back to the same room type. When signing out fails, the user stays signed in and sees an error.
 - An address that does not exist shows "This page does not exist".
 - When something fails that this page does not describe, the user sees "Something went wrong. Try again" (docs/10, "Errors").
 - When a text had no details at all, SCR-7 says "No details were found. Fill them in by hand". The message is the same when YandexGPT found nothing and when it did not answer.
+- While the calendar loads, the screen says "Loading the calendar". Above the months stands "Demand level and recommended price in roubles". After a wrong value, the cursor moves to its field.
 - When no room type has been chosen yet, or the hotel does not have the one in the address, the calendar and the day show the first one in the list.
 - A user who opens a screen of the other role sees "You are not allowed to see this page" and no data. The same happens on an open screen when somebody with the other role has signed in in another tab.
 - The interface is in English. Announcements may be in Russian.

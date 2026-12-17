@@ -64,11 +64,11 @@ Every refusal has the same form: `code`, `message`, `request_id`, and `fields`, 
 | `invalid_input` | 422 |
 | `unavailable` | 503 |
 
-An address under `/api` that is not in this table is refused with `not_found`. So is an id that is not a number, such as `abc`. All other addresses belong to the screens: whoever opens one in a browser gets the page, and the page says when the address does not exist (docs/08, "Rules for all screens"). Every operation can also be refused with `unavailable`, when something fails that nobody expected (docs/10, "Errors").
+An address under `/api` that is not in this table is refused with `not_found`. So is an id that is not a number, such as `abc`, and another method on one of these addresses. Spaces around the email and unknown fields are ignored. All other addresses belong to the screens: whoever opens one in a browser gets the page, and the page says when the address does not exist (docs/08, "Rules for all screens"). Every operation can also be refused with `unavailable`, when something fails that nobody expected (docs/10, "Errors").
 
 ## Answers
 
-The answers are JSON. Every answer, also a refusal, has the header `Content-Security-Policy: frame-ancestors 'none'` (ADR-013). Every answer of an operation and every refusal also has the header `Cache-Control: no-store` (ADR-014). No answer names the program that runs the server. Only a request that is not correct HTTP gets another answer, a plain text with status 400, because it never reaches our code. No browser sends such a request. This table grows with every slice (docs/12). The operations that are missing here are not built yet.
+The answers are JSON. Every answer, also a refusal, has the header `Content-Security-Policy: frame-ancestors 'none'` (ADR-013). Every answer of an operation and every refusal also has the header `Cache-Control: no-store` (ADR-014). Browsers must ask whether a file of the screens has changed before they use their own copy (`no-cache`). No answer names the program that runs the server. Only a request that is not correct HTTP gets another answer, a plain text with status 400, because it never reaches our code. No browser sends such a request. This table grows with every slice (docs/12). The operations that are missing here are not built yet.
 
 | ID | Answer |
 |---|---|
@@ -114,6 +114,8 @@ The developer runs them on the server, as `python -m hotel_pricing <command>`. P
 | `sample small`, `sample large` | Adds invented room types to the first hotel, and invented events for the whole city, for trying the website. It does nothing when the database already has room types or events |
 | `serve` | Starts the server. `--host` and `--port` change where it listens. It does not start when the screens are not built yet |
 
+`python -m hotel_pricing.description` prints the description of all operations. Only `make types` uses it (ADR-010).
+
 All commands need two settings. A command that misses one, or finds a wrong one, names it and stops (NFR-3).
 
 | Setting | Value |
@@ -140,6 +142,8 @@ One more setting exists only for the container:
 | `holidays.csv` | `date`, `name`, `impact` |
 | `seasons.csv` | `start_date`, `end_date`, `name`, `level` |
 
-The values follow the rules of [schema-draft.md](schema-draft.md). The command reads all four files first. When one of them has a mistake, the command names the file and the line and changes nothing. A line break or another invisible character inside a value is also a mistake. Otherwise two stray quotation marks would hide all lines between them.
+The values follow the rules of [schema-draft.md](schema-draft.md). The command reads all four files first. When one of them has a mistake, the command names the file and the line and changes nothing. A line break or another invisible character inside a value is also a mistake. Otherwise two stray quotation marks would hide all lines between them. The command names all mistakes of the four files in one run. It accepts files of spreadsheet programs, empty lines and spaces around a value.
+
+There is one administrator (docs/01, "Second user"). The command does not check this.
 
 At the end the command counts the hotels, accounts, holidays and seasons in the database. It also prints the last day that the holidays and the seasons cover, and it warns when the files have no holiday or no season for the year in which the calendar ends. Without them, every day of that year would silently count as an ordinary one.
