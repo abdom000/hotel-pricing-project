@@ -115,3 +115,4 @@ Commit `17ac311`, 2026-12-17
 | 2 | description error | docs/11: the container runs the setup command at every start, and `serve` alone does not |
 | 3 | description error | docs/11: the warning is about the year in which the calendar ends |
 | 4 | description error | docs/10: when the health check fails, and that a running server does not notice a deleted file |
+| 5 | description error | docs/09: the setup command keeps the database while it checks the passwords, so the container runs it before the server |
