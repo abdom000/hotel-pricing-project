@@ -140,3 +140,4 @@ Commit `17ac311`, 2026-12-17
 
 | Finding | What was corrected |
 |---|---|
+| 2 | An `Accept` header of more than 1,000 characters is refused when somebody opens a page (docs/10, docs/11, `pages.py`) |

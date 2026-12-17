@@ -101,6 +101,14 @@ def test_no_other_file_can_be_read(tmp_path, path, headers):
     assert "passwords" not in answer.text
 
 
+def test_a_very_long_accept_header_is_refused(tmp_path):
+    """docs/11, "Limits". FastAPI takes this header apart while everybody else has to wait."""
+    visitor = visitor_of_the_screens(tmp_path)
+    for length, status in ((1000, 200), (1001, 422)):
+        header = {"Accept": "text/html".ljust(length, ",")}
+        assert visitor.get("/calendar", headers=header).status_code == status
+
+
 def test_pages_have_their_own_name_in_the_log(tmp_path, capfd):
     visitor = visitor_of_the_screens(tmp_path)
     capfd.readouterr()

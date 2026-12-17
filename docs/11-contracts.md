@@ -100,6 +100,7 @@ The answers are JSON. Every answer, also a refusal, has the header `Content-Secu
 | Announcement text | 1 to 10,000 characters |
 | Any price | a whole number from 1 to 1,000,000 roubles |
 | The body of a request | up to 100,000 bytes. A larger one is refused with `invalid_input`, as soon as its size is known |
+| The `Accept` header of a request for a page | up to 1,000 characters. A longer one is refused with `invalid_input` |
 
 ## Commands
 
