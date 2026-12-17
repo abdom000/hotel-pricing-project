@@ -109,7 +109,7 @@ The affected dates may have gaps, for example when one day of an event already h
 
 ## sessions
 
-A row exists from sign-in until sign-out, and for 12 hours at most (ADR-011).
+A row exists from sign-in until sign-out. After 12 hours the session has ended (ADR-011), and the next successful sign-in removes its row.
 
 | Column | Rule | Needed by |
 |---|---|---|
@@ -145,7 +145,7 @@ Version 1 deletes nothing that a user has entered (docs/06, "Deleting"). All rel
 - `notifications` point to `users` and `events`
 - `notification_dates` point to `notifications`
 
-Two kinds of rows are removed. A session points to a user, and its row is removed at sign-out or when the password of the user changes. Every sign-in also removes all sessions that have ended. Holidays and seasons are replaced by the setup command, and no other row points to them.
+Two kinds of rows are removed. A session points to a user, and its row is removed at sign-out or when the password of the user changes. Every successful sign-in also removes all sessions that have ended. Holidays and seasons are replaced by the setup command, and no other row points to them.
 
 SQLite checks relations only after `PRAGMA foreign_keys = ON`, and this has to be repeated for every new connection.
 
