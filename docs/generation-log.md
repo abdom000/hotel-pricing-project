@@ -143,3 +143,4 @@ Commit `17ac311`, 2026-12-17
 | 2 | An `Accept` header of more than 1,000 characters is refused when somebody opens a page (docs/10, docs/11, `pages.py`) |
 | 6 | The log repeats only the text of errors that SQLite itself has written (`log.py`) |
 | 16 | Git also ignores copies such as `.env.local` and `hotel.db.bak` (`.gitignore`) |
+| 4 | docs/10: an account that is removed from `accounts.csv` still works, and how to close it |
