@@ -105,6 +105,12 @@ def docker(*arguments, seconds=None):
     return output.strip()
 
 
+def test_make_container_has_the_same_limits():
+    """README, "The container". Docker allows as much swap again, unless somebody forbids it."""
+    makefile = (PROJECT / "Makefile").read_text()
+    assert all(limit.replace("=", " ") in makefile for limit in LIMITS)
+
+
 @pytest.fixture(scope="module")
 def image():
     """The image of the container, built from the files of this project."""

@@ -54,7 +54,7 @@ sample:
 # Docker, in the volume "hotel-pricing-data".
 container:
 	docker build --tag hotel-pricing .
-	docker run --rm --cpus 0.25 --memory 500m --publish 127.0.0.1:8000:8000 \
+	docker run --rm --cpus 0.25 --memory 500m --memory-swap 500m --publish 127.0.0.1:8000:8000 \
 		--env-file .env --env DATABASE_PATH=/data/hotel.db --env SAMPLE_DATA=$(SIZE) \
 		--volume hotel-pricing-data:/data hotel-pricing
 
