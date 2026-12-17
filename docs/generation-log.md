@@ -97,3 +97,14 @@ Commit `17ac311`, 2026-12-17
 - **Asked for:** "نعم، ابدأ" (yes, start), my answer to the question whether the website should now run inside Docker. Before it I was told that Docker would be opened, that the official images of Python and Node would be downloaded, and that a `Dockerfile` would be written.
 - **Produced:** a container with the server and the built screens, its start in `start.sh`, and the command `make container`. `make check PHASE=11` passed with 548 tests of the server and 240 in the three browser engines. With the limits of Amvera the website answers 14 seconds after its start, a sign-in takes 1.3 seconds, the calendar appears in about 0.2 seconds, and the memory stays below 130 of 500 MB. The proof of the plan was also done by hand in a browser.
 - **Changed, rejected or rolled back:** nothing was rolled back, and no existing test was changed. Some of the new tests first waited without an end when a mistake was planted, so every container now gets a limited time. `package.json` now separates the packages that build the screens from the tools that check them, so the container downloads 21 packages instead of about 60. The server runs as `root` inside the container, and docs/10 says why. All 25 planted mistakes were noticed.
+
+## Lesson 8. The website compared with the documents
+
+2026-12-17. [validation-report.md](validation-report.md) explains every finding.
+
+- **Asked for:** "نعم، ابدأ" (yes, start), my answer to the question whether the website should now be compared with the documents, and later "come on finish everything !!".
+- **Produced:** the report of an agent that had not written the code. No acceptance criterion failed, and there were 29 findings.
+- **Corrected:** one commit for every finding in the table. The document was corrected first, then came the test, then the code. No existing test was changed.
+
+| Finding | Kind | What was corrected |
+|---|---|---|
