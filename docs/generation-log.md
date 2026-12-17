@@ -119,3 +119,4 @@ Commit `17ac311`, 2026-12-17
 | 7 | description error | docs/10: the messages of the setup command repeat the wrong value |
 | 8 | description error | README: the price calendar is built, and it is not published yet |
 | 9 | description error | schema-draft: the next successful sign-in removes the rows of ended sessions |
+| 12 | description error | `.env.example`: `make container` sets `SAMPLE_DATA` itself |
