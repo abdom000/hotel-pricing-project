@@ -130,7 +130,7 @@ SQLite accepts a row that breaks one of these rules.
 |---|---|---|
 | A recommended price stays within the limits (INV-1) | Recommendations are not stored | Pricing, when it calculates a price |
 | Only a manager of that hotel decides (INV-2) | The rule needs three tables | OP-7 |
-| Only confirmed events count (INV-3) | It is about reading, not storing | Demand, when it adds up the points |
+| Only confirmed events count (INV-3) | It is about reading, not storing | Events, which gives only confirmed events to Demand |
 | A rejected event never becomes a draft or confirmed again (docs/06, "State transitions") | The database sees only the new status | Events, in OP-13, OP-14 and OP-15 |
 | A confirmed event is in Kazan and has not ended (FR-5) | It depends on today's date and on spelling | OP-14 |
 | After reject, the final price is the base price (FR-13) | The base price is in another table | OP-7 |
