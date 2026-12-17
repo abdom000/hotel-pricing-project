@@ -8,7 +8,7 @@ The website has no public address yet. That is phase 12 of [the plan](plans/pric
 
 ## From a clean computer to the running website
 
-You need a Mac or a Linux computer with these programs:
+You need a Mac or a Linux computer with these programs. The steps were tried on a Mac only.
 
 | Program | Version | This shows the version |
 |---|---|---|
@@ -145,6 +145,8 @@ make check
 | `make build` | The screens can be built | Vite |
 | `make test-server` | The tests in `tests/server`. The ones for the container are skipped when Docker is not running | pytest |
 | `make test-screens` | The tests in `tests/screens`, in the engines of Chrome, Safari and Firefox | Playwright |
+
+On Linux, the test browsers may need more packages of the system. `npx playwright install-deps` installs them and asks for the password of the administrator.
 
 The tests are written before the code. While a plan is being built, the tests of later phases therefore fail. With a number, the command leaves them out. Every phase has to pass it with its own number before it is committed, for example phase 5:
 
