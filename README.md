@@ -14,10 +14,10 @@ You need a Mac or a Linux computer with these programs. The steps were tried on 
 |---|---|---|
 | Git | any | `git --version` |
 | Make | any | `make --version` |
-| Python | 3.11 | `python3 --version` |
+| Python | 3.11 or newer | `python3 --version` |
 | Node | 22.12 or newer | `node --version` |
 
-The website also runs with Python 3.14, but many of its checks fail there. On a Mac with Homebrew, this gives the terminal version 3.11:
+All checks pass with Python 3.11 and with 3.14. When `python3` is older, as on many Macs, Homebrew can give this terminal the version 3.11:
 
 ```bash
 brew install python@3.11

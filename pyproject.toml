@@ -4,7 +4,11 @@
 testpaths = ["tests/server"]
 pythonpath = ["server"]
 addopts = "--strict-markers --tb=short -q"
-filterwarnings = ["error"]
+filterwarnings = [
+    "error",
+    # Python 3.13 and newer say this. Every test has a database of its own, and nobody closes it.
+    "ignore:unclosed database:ResourceWarning",
+]
 markers = ["phase(number): the phase of plans/price-calendar.md that makes this test pass"]
 
 [tool.ruff]
