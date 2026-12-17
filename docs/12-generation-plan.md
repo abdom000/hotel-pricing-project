@@ -55,11 +55,13 @@ These things change only with a new record in `docs/adr/`. An agent stops and as
 | What | Described in | What can go wrong |
 |---|---|---|
 | The structure of the database, after the first migration | [schema-draft.md](schema-draft.md) | Stored data is lost (NFR-7) |
-| Sign-in, sessions and permission checks | ADR-011, ADR-013, docs/10 "Rules" | One hotel sees the data of another (FR-1, FR-2) |
+| Sign-in, sessions and permission checks | ADR-011, ADR-013, ADR-014, docs/10 "Rules" | One hotel sees the data of another (FR-1, FR-2) |
 | Secrets and the names of environment variables | docs/10 "Rules" | A secret gets into the repository, or the server does not start (NFR-3) |
-| Publishing: the Dockerfile, the Amvera settings and the path `/data` | ADR-012 | The next deployment deletes the database (NFR-7) |
+| Publishing: the Dockerfile, the Amvera settings and the path `/data` | ADR-012, ADR-014 | The next deployment deletes the database (NFR-7) |
 | Existing tests | [tests/TRACEABILITY.md](../tests/TRACEABILITY.md) | A test that was changed until it passes proves nothing. New tests may always be added |
 | Everything under "Later versions" | docs/02 | Version 1 is not finished in time (docs/05, "Constraints") |
+
+The correction of a wrong test needs my permission and an entry in generation-log.md, but no decision record (ADR-014).
 
 ## Later versions
 

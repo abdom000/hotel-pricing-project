@@ -1,6 +1,6 @@
 # Open questions
 
-Answered questions are in [adr/](adr/): ADR-001 to ADR-013, all accepted on 2026-12-16.
+Answered questions are in [adr/](adr/): ADR-001 to ADR-013, accepted on 2026-12-16, and ADR-014, accepted on 2026-12-17.
 
 ## Waiting for me
 

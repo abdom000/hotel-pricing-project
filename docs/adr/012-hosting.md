@@ -1,6 +1,6 @@
 # ADR-012: Amvera
 
-Status: accepted on 2026-12-16.
+Status: accepted on 2026-12-16. ADR-014 adds a check of the path.
 
 ## Context
 
