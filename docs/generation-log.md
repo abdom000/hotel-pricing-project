@@ -108,3 +108,4 @@ Commit `17ac311`, 2026-12-17
 
 | Finding | Kind | What was corrected |
 |---|---|---|
+| 1 | generation error | A line break or another invisible character inside a value of a setup file is refused, with the file and the line (docs/11, `setup.py`) |

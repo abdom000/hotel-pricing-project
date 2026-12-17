@@ -87,6 +87,12 @@ class SetupFiles:
         for line in lines:
             values = [value.strip() for value in line]
             try:
+                if not all(value.isprintable() for value in values):
+                    # Two stray quotation marks turn all lines between them into one value.
+                    raise MistakeError(
+                        "a value contains a line break or another invisible character."
+                        " Is there a quotation mark too many?"
+                    )
                 if any(values):
                     items.append(read_line(row_of(columns, values), items))
             except MistakeError as mistake:

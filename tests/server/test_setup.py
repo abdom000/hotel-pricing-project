@@ -329,6 +329,31 @@ def test_a_file_with_a_mistake_is_refused_as_a_whole(setup, file, line, content,
     assert {table: rows(setup.engine, table) for table in TABLES} == before
 
 
+def test_two_stray_quotation_marks_do_not_hide_the_lines_between_them(setup):
+    """docs/11, "Setup files". Otherwise these holidays or seasons would silently not count."""
+    setup()
+    before = rows(setup.engine, "holidays")
+    code, _, message = setup(
+        holidays={2: '2027-01-07,"Christmas,medium', 3: '2027-06-12,"Russia Day,small'}
+    )
+    assert code != 0
+    assert "holidays.csv, line 2" in message
+    assert rows(setup.engine, "holidays") == before
+
+
+@pytest.mark.parametrize(
+    "character",
+    ["\0", "\N{ZERO WIDTH SPACE}", "\N{NO-BREAK SPACE}"],
+    ids=["zero byte", "zero-width space", "no-break space"],
+)
+def test_an_invisible_character_is_refused(setup, character):
+    """Otherwise one hotel could be in the database twice, and nobody would see why."""
+    code, _, message = setup(hotels={3: f"Hotel{character}B"})
+    assert code != 0
+    assert "hotels.csv, line 3" in message
+    assert numbers(setup.engine) == dict.fromkeys(TABLES, 0)
+
+
 @pytest.mark.parametrize("length", [11, 129])
 def test_a_password_outside_the_limits_is_refused(setup, monkeypatch, length):
     """docs/11, "Limits": 12 to 128 characters. The message must not show the password."""
