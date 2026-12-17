@@ -128,3 +128,4 @@ Commit `17ac311`, 2026-12-17
 | 22 | description error | README, docs/11: the sample events belong to the city, not to the first hotel |
 | 24 | description error | docs/11: the commands need `PYTHONPATH=server` |
 | 25 | description error | docs/11: `DATABASE_PATH` has to be inside `/data`, and the container does not notice another path |
+| 26 | description error | tests/TRACEABILITY.md: the parts that no test checks |

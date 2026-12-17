@@ -2,7 +2,7 @@
 
 One row for every requirement of [plans/price-calendar.md](../plans/price-calendar.md). The criteria are quoted from docs/04 and docs/05, the three invariants from docs/06. The same line of the last two test columns belongs together.
 
-The status is **NOT WRITTEN**, **FAILING** or **PASSING**. A row is PASSING only when all of its tests pass, so a requirement that needs several phases stays FAILING until the last of them. These are the main tests of each requirement. The other tests are in the same files.
+The status is **NOT WRITTEN**, **FAILING** or **PASSING**. A row is PASSING only when all of its tests pass, so a requirement that needs several phases stays FAILING until the last of them. These are the main tests of each requirement. The other tests check the rules of the other documents.
 
 | Requirement | Acceptance criterion | Test file | Test name | Status |
 |---|---|---|---|---|
@@ -23,7 +23,9 @@ The status is **NOT WRITTEN**, **FAILING** or **PASSING**. A row is PASSING only
 | INV-2 | A final price exists only because a manager of that hotel decided it, and a room type has at most one decision per day. | server/test_database.py | test_a_wrong_row_is_refused | PASSING |
 | INV-3 | A draft or rejected event never changes a score, and two confirmed events are never the same event. | server/test_demand.py<br>server/test_calendar.py<br>server/test_database.py | test_inv_3_only_confirmed_events_count<br>test_inv_3_drafts_and_rejected_events_are_not_on_the_calendar<br>test_a_wrong_row_is_refused | PASSING |
 
-Two parts cannot be tested here:
+Some parts cannot be tested here:
 
-- **NFR-7, "after a new deployment".** Only the published website can show it, in the proof of phase 12. On this computer, a test replaces the container by a new one with the same data.
+- **NFR-1 and NFR-7 on Amvera, "after a new deployment".** Only the published website can show it, in the proof of phase 12. On this computer, the container runs with the limits of Amvera, and a test replaces it by a new one with the same data.
+- **NFR-2, "the current Chrome, Safari and Firefox".** The tests use the engines that belong to Playwright. The browsers themselves are tried by hand, in the proof of phase 12.
+- **FR-2, "day or notification", and NFR-6, "announcement text".** This slice has no operation that gives or takes them.
 - **INV-2, "a manager of that hotel decided it".** This slice has no decisions yet. Its test checks only that a room type has at most one decision per day.
